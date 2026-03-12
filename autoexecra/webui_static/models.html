@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>__TITLE__ · 模型配置中心</title>
+  <style>
+__STYLE__
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <div class="badge">独立模型配置页</div>
+        <h1>__TITLE__ · 模型配置中心</h1>
+        <p>静态页面骨架已拆分，可直接修改 HTML/CSS/JS 文件；仅通过接口加载和保存动态数据。</p>
+      </div>
+      <div class="hero-actions">
+        <label class="theme-control" for="themeSelect">
+          <span>主题风格</span>
+          <select id="themeSelect" aria-label="选择主题风格">
+            <option value="aurora">极光云幕</option>
+            <option value="win7-glass">Win7 半透明玻璃</option>
+            <option value="midnight-neon">午夜霓虹</option>
+            <option value="sakura-blush">樱雾粉境</option>
+            <option value="forest-mist">森屿薄雾</option>
+            <option value="sunset-ember">落日余烬</option>
+            <option value="ocean-breeze">海盐清风</option>
+            <option value="violet-luxe">紫曜奢夜</option>
+            <option value="graphite-pro">石墨专业</option>
+            <option value="mint-terminal">薄荷终端</option>
+            <option value="desert-mirage">沙漠幻昼</option>
+            <option value="ink-wash">水墨留白</option>
+            <option value="citrus-pop">柑橘波普</option>
+            <option value="copper-industrial">铜械工坊</option>
+            <option value="polar-day">极昼冰原</option>
+            <option value="ruby-theater">红幕剧场</option>
+            <option value="cyber-grid">赛博网格</option>
+            <option value="ivory-jade">象牙青玉</option>
+            <option value="retro-arcade">复古街机</option>
+            <option value="maple-study">枫糖书房</option>
+          </select>
+        </label>
+        <a class="btn btn-ghost" href="/">返回聊天页</a>
+        <a class="btn btn-ghost" href="/settings">打开系统配置页</a>
+        <button class="btn btn-secondary" type="button" onclick="addModel()">新增模型</button>
+        <button class="btn btn-primary" type="button" onclick="saveModels()">保存配置</button>
+      </div>
+    </section>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>路由设置</h2>
+          <p>手动模式固定使用一个模型；自动模式按列表顺序优先尝试已勾选模型。</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field">
+          <label for="routingMode">路由模式</label>
+          <select id="routingMode" onchange="updateRoutingSummary()">
+            <option value="manual">manual / 手动固定模型</option>
+            <option value="auto">auto / 自动切换模型</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="manualSelect">手动模式使用模型</label>
+          <select id="manualSelect" onchange="updateRoutingSummary()">
+            <option value="">正在加载模型...</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>自动模式顺序</label>
+          <div id="routingSummary" class="status-line">正在加载...</div>
+        </div>
+      </div>
+      <div id="saveResult" class="status-line">等待操作。</div>
+    </section>
+
+    <section class="panel panel-strong stack scrollable-panel" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>模型列表</h2>
+          <p>每个模型使用折叠卡片展示详细参数。点击“测试此模型”可查看远端是否真实返回。</p>
+        </div>
+      </div>
+      <div id="modelList" class="stack"></div>
+    </section>
+  </div>
+
+  <script>
+__SCRIPT__
+  </script>
+</body>
+</html>

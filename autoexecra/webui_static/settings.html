@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>__TITLE__ · 系统配置中心</title>
+  <style>
+__STYLE__
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <div class="badge">独立系统配置页</div>
+        <h1>__TITLE__ · 系统配置中心</h1>
+        <p>这里管理模型之外的运行参数。`web_title` 使用内置默认值，不需要写入配置文件。</p>
+      </div>
+      <div class="hero-actions">
+        <label class="theme-control" for="themeSelect">
+          <span>主题风格</span>
+          <select id="themeSelect" aria-label="选择主题风格"></select>
+        </label>
+        <a class="btn btn-ghost" href="/">返回聊天页</a>
+        <a class="btn btn-ghost" href="/models">打开模型配置页</a>
+        <button class="btn btn-primary" type="button" onclick="saveSettings()">保存配置</button>
+      </div>
+    </section>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>应用参数</h2>
+          <p>控制 Agent 的轮次、超时、输出长度以及默认模型级别。</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label for="appName">应用名称</label><input id="appName"></div>
+        <div class="field"><label for="defaultModelLevel">默认模型级别</label><input id="defaultModelLevel" type="number" min="1" step="1"></div>
+        <div class="field"><label for="maxToolRounds">最大工具轮次</label><input id="maxToolRounds" type="number" min="1" step="1"></div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label for="commandTimeoutSeconds">命令超时秒数</label><input id="commandTimeoutSeconds" type="number" min="1" step="1"></div>
+        <div class="field"><label for="maxOutputChars">最大输出字符数</label><input id="maxOutputChars" type="number" min="100" step="100"></div>
+        <div class="field"><label class="switch"><input id="appendBoardInfo" type="checkbox"> 自动附加板卡信息</label></div>
+      </div>
+    </section>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>网关参数</h2>
+          <p>修改 `host` 和 `port` 后需要重启服务才能完全生效。</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="gatewayHost">监听地址</label><input id="gatewayHost"></div>
+        <div class="field"><label for="gatewayPort">监听端口</label><input id="gatewayPort" type="number" min="1" max="65535" step="1"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="gatewaySessionId">默认会话 ID</label><input id="gatewaySessionId"></div>
+        <div class="field"><label for="gatewayAuthToken">鉴权 Token</label><input id="gatewayAuthToken" type="text"></div>
+      </div>
+    </section>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>调试日志</h2>
+          <p>仅影响日志输出行为，不影响模型和主题界面。</p>
+        </div>
+      </div>
+      <div class="check-row">
+        <label class="switch"><input id="debugEnabled" type="checkbox"> 启用调试模式</label>
+        <label class="switch"><input id="showPrompts" type="checkbox"> 记录 LLM Prompt</label>
+        <label class="switch"><input id="showResponses" type="checkbox"> 记录 LLM Response</label>
+      </div>
+      <div id="saveResult" class="status-line">等待操作。</div>
+      <div id="restartHint" class="status-line warn">提示：`web_title` 为内置默认值，不写入 `config.json`；修改监听地址或端口后，请重启服务。</div>
+    </section>
+  </div>
+
+  <script>
+__SCRIPT__
+  </script>
+</body>
+</html>

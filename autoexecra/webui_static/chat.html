@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>__TITLE__</title>
+  <style>
+__STYLE__
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <h1>__TITLE__</h1>
+        <p>一个面向嵌入式 Linux 的运维 Agent 平台，内置 Gateway、Session、WebChat、Tool Calling、健康检查、Webhook 与多模型路由能力，强调轻依赖、可部署和可观测。</p>
+      </div>
+      <div class="hero-actions">
+        <label class="theme-control" for="themeSelect">
+          <span>主题风格</span>
+          <select id="themeSelect" aria-label="选择主题风格">
+            <option value="forest-mist">森屿薄雾</option>
+            <option value="aurora">极光云幕</option>
+            <option value="win7-glass">Win7 半透明玻璃</option>
+            <option value="midnight-neon">午夜霓虹</option>
+            <option value="sakura-blush">樱雾粉境</option>
+            <option value="sunset-ember">落日余烬</option>
+            <option value="ocean-breeze">海盐清风</option>
+            <option value="violet-luxe">紫曜奢夜</option>
+            <option value="graphite-pro">石墨专业</option>
+            <option value="mint-terminal">薄荷终端</option>
+            <option value="desert-mirage">沙漠幻昼</option>
+            <option value="ink-wash">水墨留白</option>
+            <option value="citrus-pop">柑橘波普</option>
+            <option value="copper-industrial">铜械工坊</option>
+            <option value="polar-day">极昼冰原</option>
+            <option value="ruby-theater">红幕剧场</option>
+            <option value="cyber-grid">赛博网格</option>
+            <option value="ivory-jade">象牙青玉</option>
+            <option value="retro-arcade">复古街机</option>
+            <option value="maple-study">枫糖书房</option>
+          </select>
+        </label>
+        <a class="btn btn-ghost" href="/models">打开模型配置页</a>
+        <a class="btn btn-ghost" href="/settings">打开系统配置页</a>
+        <button class="btn btn-secondary" type="button" onclick="exportActiveSession()">导出当前会话</button>
+        <button class="btn btn-secondary" type="button" onclick="triggerImportSession()">导入会话</button>
+        <button class="btn btn-primary" type="button" onclick="refreshAll()">刷新状态</button>
+      </div>
+    </section>
+
+    <section class="chat-layout">
+      <aside class="panel panel-strong sidebar-panel">
+        <details open>
+          <summary>
+            <div class="summary-main">
+              <div class="summary-title">系统状态</div>
+              <div class="summary-sub">服务、模型与会话摘要</div>
+            </div>
+          </summary>
+          <div class="details-body status-details-body">
+            <div id="statusBox" class="status-line">正在加载状态...</div>
+            <div id="statusChips" class="chip-row"></div>
+          </div>
+        </details>
+
+        <div class="session-section">
+          <div class="session-header">
+            <h3>会话列表</h3>
+            <button class="btn-icon" onclick="createSession()" title="新增会话">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div id="sessionList" class="compact-list"></div>
+        </div>
+      </aside>
+
+      <main class="panel panel-strong chat-panel">
+        <div class="toolbar">
+          <div>
+            <h2>主会话</h2>
+            <p>板卡诊断、命令执行和模型问答都在这里完成。</p>
+          </div>
+          <div class="badge" id="activeSessionBadge">会话：main</div>
+        </div>
+        <div id="chatMessages" class="chat-stage"></div>
+        <div class="composer">
+          <div class="composer-box">
+            <textarea id="messageInput" placeholder="请输入运维指令或问题，例如：检查网络、查看日志、测试模型是否可用。"></textarea>
+            <div class="composer-actions">
+              <div class="helper">支持连续问答，Ctrl+Enter 可直接发送。</div>
+              <div style="display:flex;gap:12px;">
+                <button class="btn btn-secondary" type="button" onclick="document.getElementById('messageInput').value=''">清空输入</button>
+                <button class="btn btn-primary" type="button" onclick="submitMessage()">发送</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <input id="sessionImportInput" type="file" accept="application/json,.json" hidden>
+
+  <script>
+__SCRIPT__
+  </script>
+</body>
+</html>

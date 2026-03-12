@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.dist/
+.deps/
+.venv/
+.tmp-gateway/
+openclaw-main
+.vscode/
+config.json
+*.egg-info/
+.autoexecra-data/
+*.rpm
+rpmbuild/

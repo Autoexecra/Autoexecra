@@ -1,0 +1,21 @@
+[Unit]
+Description=Autoexecra Embedded Gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/autoexecra
+EnvironmentFile=/opt/autoexecra/deploy/autoexecra.env
+ExecStart=/bin/sh -lc '"${AUTOEXECRA_PYTHON:-python3}" -m autoexecra --config "${AUTOEXECRA_CONFIG:-config.json}" --model-level "${AUTOEXECRA_MODEL_LEVEL:-1}" gateway --host "${AUTOEXECRA_HOST:-0.0.0.0}" --port "${AUTOEXECRA_PORT:-8080}"'
+Restart=always
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

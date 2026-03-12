@@ -1,0 +1,62 @@
+{
+  "app": {
+    "name": "autoexecra",
+    "workspace_root": ".",
+    "data_dir": ".autoexecra-data",
+    "default_model_level": 1,
+    "max_tool_rounds": 6,
+    "command_timeout_seconds": 20,
+    "max_output_chars": 12000,
+    "append_board_info": true
+  },
+  "gateway": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "auth_token": "",
+    "session_id": "main"
+  },
+  "log": {
+    "debug_mode": {
+      "enabled": false,
+      "show_llm_prompts": true,
+      "show_llm_responses": true
+    }
+  },
+  "ai": {
+    "routing": {
+      "mode": "manual",
+      "selected_level": 1,
+      "auto_levels": [1, 2, 3]
+    },
+    "level1": {
+      "name": "Qwen3-8B",
+      "provider": "siliconflow",
+      "model": "Qwen/Qwen3-8B",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "api_key": "replace-with-your-api-key",
+      "temperature": 0.1,
+      "max_tokens": 131072,
+      "enable_thinking": true
+    },
+    "level2": {
+      "name": "DeepSeek-R1-Qwen3-8B",
+      "provider": "siliconflow",
+      "model": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "api_key": "replace-with-your-api-key",
+      "temperature": 0.1,
+      "max_tokens": 131072,
+      "enable_thinking": true
+    },
+    "level3": {
+      "name": "DeepSeek-V3",
+      "provider": "siliconflow",
+      "model": "Pro/deepseek-ai/DeepSeek-V3.2",
+      "base_url": "https://api.siliconflow.cn/v1",
+      "api_key": "replace-with-your-api-key",
+      "temperature": 0.1,
+      "max_tokens": 163840,
+      "enable_thinking": true
+    }
+  }
+}

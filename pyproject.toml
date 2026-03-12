@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autoexecra"
+version = "0.1.0"
+description = "Embedded Linux operations gateway with multi-model routing, file-based sessions, and deployment automation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+]
+dependencies = [
+    "flask>=3.0.0",
+    "httpx>=0.27.0",
+    "openai>=1.40.0",
+]
+
+[project.scripts]
+autoexecra = "autoexecra.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["autoexecra*"]
