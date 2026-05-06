@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Embedded Agent · 测试 Case</title>
+  <link rel="stylesheet" href="/base.css">
+</head>
+<body data-page="cases">
+  <div class="page">
+    <section class="hero">
+      <div>
+        <div class="badge">Case Library</div>
+        <h1>测试 Case 库</h1>
+        <p>把 50 个回归 case 的搜索、筛选和一键执行单独拆出来。这个页面只处理“找 case”和“跑 case”，不再混杂其他配置和报告内容。</p>
+      </div>
+      <div class="hero-actions">
+        <label class="theme-control" for="themeSelect">
+          <span>主题风格</span>
+          <select id="themeSelect"></select>
+        </label>
+        <button class="btn btn-primary" type="button" onclick="loadCasesPage()">刷新 Case 库</button>
+      </div>
+    </section>
+
+    <nav id="appTabs" class="app-tabs panel panel-strong" aria-label="主功能导航"></nav>
+
+    <nav class="jump-links panel panel-strong" aria-label="Case 页面跳转">
+      <a class="jump-link" href="#caseLibrarySection">跳到 Case 列表</a>
+      <a class="jump-link" href="#caseAuthoringSection">新增 / 覆盖 Case</a>
+      <a class="jump-link" href="#caseTerminalSection">查看命令回放</a>
+      <a class="jump-link" href="/runs">去执行中心</a>
+      <a class="jump-link" href="/reports">去报告查看</a>
+      <a class="jump-link" href="/chat">去 Agent 会话</a>
+    </nav>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>Case 状态</h2>
+          <p>展示默认套件规模、预期 PASS/FAIL 分布和手工回归匹配情况。</p>
+        </div>
+      </div>
+      <div id="caseStats" class="card-grid"></div>
+    </section>
+
+    <section class="split">
+      <section id="caseLibrarySection" class="panel panel-strong stack" style="padding:20px;">
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2>搜索与筛选</h2>
+            <p>支持按 id、任务、描述、teststeps 和 skills 搜索，并按预期结果或手工结论过滤。</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="caseSuitePath">suite 文件</label>
+            <input id="caseSuitePath" value="catalogs/embedded_regression_suite.json">
+          </div>
+          <div class="field">
+            <label for="caseExpectationFilter">预期结果</label>
+            <select id="caseExpectationFilter">
+              <option value="all">全部</option>
+              <option value="pass">仅 expected PASS</option>
+              <option value="fail">仅 expected FAIL</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="caseResultFilter">手工验证结论</label>
+            <select id="caseResultFilter">
+              <option value="all">全部</option>
+              <option value="matched">仅手工通过</option>
+              <option value="unmatched">仅手工未匹配</option>
+              <option value="missing">仅无手工记录</option>
+            </select>
+          </div>
+        </div>
+        <div class="case-toolbar">
+          <input id="caseSearch" class="case-search" placeholder="搜索 case_ / 任务 / 描述 / teststeps / skill">
+          <button class="btn btn-secondary" type="button" onclick="clearCaseFilters()">清空筛选</button>
+        </div>
+        <div id="caseLauncherStatus" class="status-line">正在准备 Case 库...</div>
+        <div id="caseLauncher" class="case-grid"></div>
+      </section>
+
+      <aside class="stack">
+        <section id="caseAuthoringSection" class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>新增 / 覆盖 Case</h2>
+              <p>直接在网页里补一个新 case，或者把已有 case 填进来后改成新的版本。适合和执行中心生成的 teststeps 联动使用。</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="newCaseId">case id</label>
+              <input id="newCaseId" placeholder="case_51_custom_diag">
+            </div>
+            <div class="field">
+              <label for="newCaseTestSteps">teststeps 文件</label>
+              <input id="newCaseTestSteps" placeholder="runtime/generated-custom.json">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="newCaseTask">任务说明</label>
+              <input id="newCaseTask" placeholder="串口自定义测试">
+            </div>
+            <div class="field">
+              <label for="newCaseSkills">skills</label>
+              <input id="newCaseSkills" placeholder="basic_env,uart-probe">
+            </div>
+          </div>
+          <div class="field">
+            <label for="newCaseDescription">描述</label>
+            <textarea id="newCaseDescription" placeholder="这个 case 主要验证什么、为什么要加。"></textarea>
+          </div>
+          <div class="inline-actions">
+            <label class="switch"><input id="newCaseExpectedSuccess" type="checkbox" checked> 预期成功</label>
+            <label class="switch"><input id="newCaseOverwrite" type="checkbox"> 覆盖同名 case</label>
+          </div>
+          <div class="inline-actions">
+            <button class="btn btn-primary" type="button" onclick="saveCase()">保存到 suite</button>
+            <button class="btn btn-secondary" type="button" onclick="resetCaseForm()">清空表单</button>
+          </div>
+          <div class="helper">提示：在左侧卡片点“填入编辑器”可以直接克隆已有 case，再修改成新的场景。</div>
+        </section>
+
+        <section class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>执行反馈</h2>
+              <p>在 Case 库里直接点按执行后，这里显示返回结果和报告路径。</p>
+            </div>
+          </div>
+          <div id="caseActionStatus" class="status-line">选择一个 case 开始执行。</div>
+          <pre id="caseActionOutput">{}</pre>
+        </section>
+
+        <section id="caseTerminalSection" class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>命令回放</h2>
+              <p>运行某个 case 后，这里直接展开每一步的命令、stdout、stderr 和工作目录，避免再去报告里翻。</p>
+            </div>
+          </div>
+          <div id="caseTerminalLog" class="terminal-log"></div>
+        </section>
+
+        <section class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>使用建议</h2>
+              <p>优先从这里筛选 case，再去执行中心做批量运行或生成新计划。</p>
+            </div>
+          </div>
+          <div class="list-grid">
+            <article class="mini-card">
+              <h4>先筛后跑</h4>
+              <p>预期 FAIL 的 case 已单独标注，方便把失败路径和正常路径分开处理。</p>
+            </article>
+            <article class="mini-card">
+              <h4>就地执行</h4>
+              <p>每张卡片都能直接发起 run-case，不需要回主页面填写表单。</p>
+            </article>
+            <article class="mini-card">
+              <h4>回归对照</h4>
+              <p>卡片会带上手工回归匹配状态，便于快速找出最值得复测的 case。</p>
+            </article>
+          </div>
+        </section>
+      </aside>
+    </section>
+  </div>
+
+  <script src="/shared.js"></script>
+  <script src="/cases.js"></script>
+</body>
+</html>

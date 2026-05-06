@@ -6,146 +6,97 @@
   <title>Embedded Agent Console</title>
   <link rel="stylesheet" href="/base.css">
 </head>
-<body>
+<body data-page="dashboard">
   <div class="page">
     <section class="hero">
       <div>
-        <div class="badge">Embedded Linux Test Console</div>
-        <h1>嵌入式测试控制台</h1>
-        <p>运行测试计划、逐条 case 执行、生成 teststeps、查看 50 项手工回归结果，以及总览模型、skills、targets 和最近运行记录。</p>
+        <div class="badge">Embedded Linux QA Workspace</div>
+        <h1>嵌入式测试工作台</h1>
+        <p>主页面只保留当前状态、工作流入口和关键摘要。高频操作已经拆成 Case、执行中心和报告中心三个独立页面，避免一个大页堆满所有功能。</p>
       </div>
       <div class="hero-actions">
         <label class="theme-control" for="themeSelect">
           <span>主题风格</span>
           <select id="themeSelect" aria-label="选择主题风格"></select>
         </label>
-        <div class="nav-links">
-          <a class="btn btn-ghost" href="/chat">Agent 会话</a>
-          <a class="btn btn-ghost" href="/models">模型配置</a>
-          <a class="btn btn-ghost" href="/settings">系统配置</a>
-          <button class="btn btn-primary" type="button" onclick="refreshOverview()">刷新总览</button>
-        </div>
+        <button class="btn btn-primary" type="button" onclick="refreshDashboard()">刷新工作台</button>
       </div>
     </section>
+
+    <nav id="appTabs" class="app-tabs panel panel-strong" aria-label="主功能导航"></nav>
 
     <section class="panel panel-strong stack" style="padding:20px;">
       <div class="section-head" style="padding:0;">
         <div>
-          <h2>总览</h2>
-          <p>这里显示当前配置状态、50 项手工回归汇总和最近运行记录。</p>
+          <h2>系统概览</h2>
+          <p>查看模型、skills、targets、回归覆盖和最近运行健康度。</p>
         </div>
       </div>
       <div id="overviewCards" class="card-grid"></div>
-      <div id="overviewStatus" class="status-line">正在加载总览...</div>
-    </section>
-
-    <section class="split">
-      <div class="stack">
-        <section class="panel panel-strong stack" style="padding:20px;">
-          <div class="section-head" style="padding:0;">
-            <div>
-              <h2>执行与生成</h2>
-              <p>支持单 plan、suite、单 case、validate 和 skill 生成 teststeps。</p>
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="testStepsPath">测试步骤文件</label>
-              <input id="testStepsPath" value="examples/teststeps/smoke_gpio.json">
-            </div>
-            <div class="field">
-              <label for="taskText">任务说明</label>
-              <input id="taskText" value="板卡功能测试">
-            </div>
-          </div>
-          <div class="grid-3">
-            <div class="field">
-              <label for="skillsText">skills</label>
-              <input id="skillsText" value="basic_env">
-            </div>
-            <div class="field">
-              <label for="suitePath">suite 文件</label>
-              <input id="suitePath" value="catalogs/embedded_regression_suite.json">
-            </div>
-            <div class="field">
-              <label for="caseId">case id</label>
-              <input id="caseId" value="case_01_smoke_basic">
-            </div>
-          </div>
-          <div class="grid-3">
-            <div class="field">
-              <label for="genTarget">生成目标</label>
-              <input id="genTarget" value="embedded-linux-with-helper">
-            </div>
-            <div class="field">
-              <label for="genTargetProfile">生成 target profile</label>
-              <input id="genTargetProfile" value="helper_ssh">
-            </div>
-            <div class="field">
-              <label for="genOutput">生成输出文件</label>
-              <input id="genOutput" value="runtime/generated-remote-iperf-web.json">
-            </div>
-          </div>
-          <div class="inline-actions">
-            <button class="btn btn-secondary" type="button" onclick="validatePlan()">校验 teststeps</button>
-            <button class="btn btn-primary" type="button" onclick="runPlan()">运行单 plan</button>
-            <button class="btn btn-secondary" type="button" onclick="runSuite()">运行 suite</button>
-            <button class="btn btn-secondary" type="button" onclick="runCase()">运行 case</button>
-            <button class="btn btn-primary" type="button" onclick="generatePlan()">从 skill 生成 teststeps</button>
-          </div>
-          <div id="actionStatus" class="status-line">等待操作。</div>
-          <pre id="actionOutput">{}</pre>
-        </section>
-
-        <section class="panel panel-strong stack" style="padding:20px;">
-          <div class="section-head" style="padding:0;">
-            <div>
-              <h2>最近运行</h2>
-              <p>来自 `reports/*.json` 的最近元数据摘要。</p>
-            </div>
-          </div>
-          <div id="recentRuns" class="list-grid"></div>
-        </section>
-      </div>
-
-      <div class="stack">
-        <section class="panel panel-strong stack" style="padding:20px;">
-          <div class="section-head" style="padding:0;">
-            <div>
-              <h2>Skills / Targets</h2>
-              <p>展示当前启用状态、格式和 target 概况。</p>
-            </div>
-          </div>
-          <div id="skillsSummary" class="list-grid"></div>
-          <div id="targetsSummary" class="list-grid"></div>
-        </section>
-
-        <section class="panel panel-strong stack" style="padding:20px;">
-          <div class="section-head" style="padding:0;">
-            <div>
-              <h2>样例与回归</h2>
-              <p>显示内置 teststeps 样例和 50 项手工回归摘要。</p>
-            </div>
-          </div>
-          <div id="examplesSummary" class="list-grid"></div>
-          <div id="manualSummary" class="table-wrap"></div>
-        </section>
-      </div>
+      <div id="overviewStatus" class="status-line">正在加载工作台...</div>
     </section>
 
     <section class="panel panel-strong stack" style="padding:20px;">
       <div class="section-head" style="padding:0;">
         <div>
-          <h2>Case 启动器</h2>
-          <p>50 个回归 case 全部在这里直接点按执行。可按 id、任务、描述或 test_steps 搜索。</p>
-        </div>
-        <div class="case-toolbar">
-          <input id="caseSearch" class="case-search" placeholder="搜索 case_ / 任务 / 描述 / teststeps">
-          <button class="btn btn-secondary" type="button" onclick="clearCaseSearch()">清空筛选</button>
+          <h2>工作流入口</h2>
+          <p>把最常见的操作拆成独立页面，优先保证点击路径短、信息密度适中、每个页面只处理一类任务。</p>
         </div>
       </div>
-      <div id="caseLauncherStatus" class="status-line">正在准备 case 启动器...</div>
-      <div id="caseLauncher" class="case-grid"></div>
+      <div id="workflowGrid" class="workflow-grid">
+        <a class="workflow-card" href="/cases">
+          <span class="badge">Case Library</span>
+          <h3>测试 Case</h3>
+          <p>搜索 50 个回归 case，按预期结果和手工结论过滤，并且一键执行单个 case。</p>
+        </a>
+        <a class="workflow-card" href="/runs">
+          <span class="badge">Execution Center</span>
+          <h3>执行中心</h3>
+          <p>运行 plan、suite、单 case，校验 teststeps，并从 skills 生成新的执行文件。</p>
+        </a>
+        <a class="workflow-card" href="/reports">
+          <span class="badge">Report Hub</span>
+          <h3>报告查看</h3>
+          <p>浏览历史报告、手工 50 项回归摘要和最近运行结果，不再挤在主页面里。</p>
+        </a>
+        <a class="workflow-card" href="/chat">
+          <span class="badge">Agent Assist</span>
+          <h3>Agent 会话</h3>
+          <p>继续保留对话窗口，用来问策略、问诊断方向，并从建议 case 直接跳执行。</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="split">
+      <section class="panel panel-strong stack" style="padding:20px;">
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2>当前就绪状态</h2>
+            <p>这里保留最关键的系统状态，不再混入执行表单。</p>
+          </div>
+        </div>
+        <div id="readinessGrid" class="list-grid"></div>
+      </section>
+
+      <section class="panel panel-strong stack" style="padding:20px;">
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2>最近运行</h2>
+            <p>保留最近 6 条运行摘要，详细内容移到报告中心。</p>
+          </div>
+        </div>
+        <div id="recentRuns" class="list-grid"></div>
+      </section>
+    </section>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>手工回归摘要</h2>
+          <p>保留 50 项手工回归的关键结论，完整明细请到报告中心查看。</p>
+        </div>
+      </div>
+      <div id="manualSummary" class="table-wrap"></div>
     </section>
   </div>
 

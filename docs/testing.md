@@ -38,14 +38,15 @@
 | T22 | Web | 运行单 case | `POST /api/run` with `action=run-case` | 返回 case 结果 |
 | T23 | Web | 生成 teststeps | `POST /api/run` with `action=generate-test-steps` | 返回生成文件与 plan |
 | T24 | Web | 总览接口 | `GET /api/overview` | 返回 config / skills / targets / recent_runs / manual_results |
-| T25 | Web | 页面静态资源 | `GET /`, `GET /chat`, `GET /models`, `GET /settings` | 返回 HTML 并完成前端渲染 |
+| T25 | Web | 页面静态资源 | `GET /`, `GET /cases`, `GET /runs`, `GET /reports`, `GET /chat`, `GET /models`, `GET /settings` | 返回 HTML 并完成前端渲染 |
 | T26 | Web | Agent 会话接口 | `POST /api/run` with `action=agent-chat` | 返回回复、模型路由和建议 case |
-| T27 | Web Asset | 主题数和新页面资产 | `tests/test_web.py` | 20 个主题、case 启动器、chat 页面存在 |
-| T28 | CLI | 权限测试样例 | `examples/teststeps/permissions_sanity.json` | 通过 |
-| T29 | CLI | 性能测试样例 | `examples/teststeps/performance_smoke.json` | 通过 |
-| T30 | CLI | 稳定性样例 | `examples/teststeps/stability_loop.json` | 通过 |
-| T31 | CLI | GPIO/I2C/UART 盘点样例 | `gpio_inventory.json` / `i2c_inventory.json` / `uart_inventory.json` | 通过 |
-| T32 | Deploy | systemd 开机自启 | `systemctl enable --now embedded-agent` | 服务处于 active (running) |
+| T27 | Web Asset | 主题数和新页面资产 | `tests/test_web.py` | 20 个主题、Dashboard / Cases / Runs / Reports / Chat 页面存在 |
+| T28 | Web Live | live 页面与 API 验收 | `python3 scripts/verify_live_web.py --base-url http://127.0.0.1:8080` | 页面、API、配置写回、chat、报告、case 执行通过 |
+| T29 | CLI | 权限测试样例 | `examples/teststeps/permissions_sanity.json` | 通过 |
+| T30 | CLI | 性能测试样例 | `examples/teststeps/performance_smoke.json` | 通过 |
+| T31 | CLI | 稳定性样例 | `examples/teststeps/stability_loop.json` | 通过 |
+| T32 | CLI | GPIO/I2C/UART 盘点样例 | `gpio_inventory.json` / `i2c_inventory.json` / `uart_inventory.json` | 通过 |
+| T33 | Deploy | systemd 开机自启 | `systemctl enable --now embedded-agent` | 服务处于 active (running) |
 
 ## 3. 50 Case 回归矩阵
 
@@ -129,7 +130,8 @@ python3 main.py --config config.json config-get providers.github_models_gpt5mini
 - `curl http://127.0.0.1:8080/health`
 - `curl http://127.0.0.1:8080/api/overview`
 - `curl -X POST http://127.0.0.1:8080/api/run -H 'Content-Type: application/json' -d '{"action":"agent-chat","message":"帮我推荐一个适合当前环境的回归 case","history":[]}'`
-- 浏览器或等价 HTTP 验证 `/`、`/chat`、`/models`、`/settings`，并确认首页 case 启动器与 chat 页面资源可访问
+- `python3 scripts/verify_live_web.py --base-url http://127.0.0.1:8080`
+- 浏览器验证 `/`、`/cases`、`/runs`、`/reports`、`/chat`，并确认分页导航、case 搜索、一键执行、报告查看和 chat 回复正常
 - `systemctl enable --now embedded-agent`
 
 实际结果：
@@ -139,9 +141,10 @@ python3 main.py --config config.json config-get providers.github_models_gpt5mini
 - 50 个 case 全部 `matched_expectation = true`
 - 其中 `case_35_network_expected_failure` 和 `case_50_failure_diag` 为预期失败路径，实际失败但匹配期望，因此整体验证通过
 - `generate-test-steps` 成功输出 `runtime/generated-remote-iperf.json`
-- Web 控制台、agent 会话页、模型配置页、系统配置页均可访问
+- Web 工作台、Case 页、执行中心、报告查看页、agent 会话页、模型配置页、系统配置页均可访问
 - `agent-chat` 能返回模型路由和建议 case
-- 20 个主题与首页 case 启动器已进入自动化检查
+- 20 个主题、多页面导航和新页面资产已进入自动化检查
+- live 验收脚本已验证页面 DOM、路由、配置写回、case 执行和报告读取
 - systemd 服务状态为 `active (running)`
 
 手工执行明细保存在：

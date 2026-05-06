@@ -9,7 +9,10 @@ from urllib.request import Request, urlopen
 
 
 PAGE_EXPECTATIONS = {
-    "/": {"ids": {"themeSelect", "testStepsPath", "suitePath", "caseLauncher"}},
+    "/": {"ids": {"themeSelect", "appTabs", "overviewCards", "workflowGrid", "readinessGrid", "recentRuns", "manualSummary"}},
+    "/cases": {"ids": {"themeSelect", "appTabs", "caseStats", "caseSuitePath", "caseSearch", "caseLauncher", "caseActionOutput", "newCaseId", "newCaseTestSteps", "caseTerminalLog"}},
+    "/runs": {"ids": {"themeSelect", "appTabs", "runOverviewCards", "testStepsPath", "suitePath", "caseId", "exampleQuickFill", "actionOutput", "terminalCommand", "terminalOutput"}},
+    "/reports": {"ids": {"themeSelect", "appTabs", "reportCards", "reportSearch", "reportKindFilter", "reportList", "reportViewer", "reportViewerMeta", "manualSkillName", "manualSkillCases", "manualCasePicker", "manualSkillOutput"}},
     "/chat": {"ids": {"themeSelect", "sessionList", "chatOverviewBox", "chatMessages", "chatInput"}},
     "/models": {"ids": {"themeSelect", "rolePlanner", "roleTester", "roleValidator", "roleReporter", "roleSkill", "providerCards", "probeOutput"}},
     "/settings": {"ids": {"themeSelect", "skillsToggles", "targetToggles", "agentJson", "executionJson", "routingJson", "pluginsJson", "skillsJson", "targetsJson", "rawConfig"}},
@@ -50,7 +53,10 @@ def page_ids(html: str) -> set[str]:
 
 
 def count_themes_in_shared_js(shared_js: str) -> list[str]:
-    return re.findall(r"\{id: '([^']+)'", shared_js)
+    match = re.search(r"const THEMES = \[(.*?)\];", shared_js, flags=re.S)
+    if not match:
+        return []
+    return re.findall(r"\{id: '([^']+)'", match.group(1))
 
 
 def count_themes_in_autoexecra(theme_file: Path) -> set[str]:
@@ -71,12 +77,20 @@ def verify_pages(base_url: str) -> None:
 def verify_static_assets(base_url: str, expected_theme_count: int, autoexecra_theme_file: Path | None) -> None:
     shared_js = fetch_text(base_url, "/shared.js")
     index_js = fetch_text(base_url, "/index.js")
+    cases_js = fetch_text(base_url, "/cases.js")
+    runs_js = fetch_text(base_url, "/runs.js")
+    reports_js = fetch_text(base_url, "/reports.js")
     chat_js = fetch_text(base_url, "/chat.js")
     settings_js = fetch_text(base_url, "/settings.js")
 
     theme_ids = count_themes_in_shared_js(shared_js)
     require(len(theme_ids) >= expected_theme_count, f"shared.js exposes at least {expected_theme_count} themes")
-    require("caseLauncher" in index_js and "runCaseById" in index_js, "index.js includes case launcher behavior")
+    require("APP_TABS" in shared_js and "initAppTabs" in shared_js, "shared.js includes split-page app tab navigation")
+    require("workflowGrid" in fetch_text(base_url, "/") and "href=\"/cases\"" in fetch_text(base_url, "/"), "dashboard exposes workflow entry cards")
+    require("buildMetricCards" in index_js and "renderReadiness" in index_js, "index.js focuses on dashboard overview behavior")
+    require("caseLauncher" in cases_js and "runCaseById" in cases_js and "saveCase" in cases_js, "cases.js includes case library, one-click execution, and case authoring")
+    require("runSuite" in runs_js and "generatePlan" in runs_js and "run-shell-command" in runs_js, "runs.js includes execution-center behavior and the web terminal")
+    require("list-reports" in reports_js and "read-report" in reports_js and "summarize-manual-skill" in reports_js, "reports.js includes report list and manual-to-skill behavior")
     require("agent-chat" in chat_js and "runSuggestedCase" in chat_js, "chat.js includes live chat and suggested-case behavior")
     require("config-batch-set" in settings_js and "rawConfig" in settings_js, "settings.js includes complete config save behavior")
 
@@ -112,6 +126,13 @@ def verify_api(base_url: str, expected_case_count: int) -> None:
     require(bool(chat.get("model")) and bool(chat.get("route_model_key")), "agent-chat returns model routing metadata")
     require(isinstance(chat.get("suggested_cases"), list), "agent-chat returns suggested cases")
 
+    reports = post_json(base_url, {"action": "list-reports"})
+    require(bool(reports.get("reports")), "list-reports returns at least one report entry")
+    selected_report = reports.get("reports", [])[0]
+    report_detail = post_json(base_url, {"action": "read-report", "path": selected_report.get("path")})
+    require(bool(report_detail.get("content")), "read-report returns report content")
+    require(bool(report_detail.get("path")), "read-report returns the selected report path")
+
     original_timeout = overview.get("config", {}).get("execution", {}).get("default_timeout")
     updated = post_json(base_url, {"action": "config-batch-set", "updates": {"execution.default_timeout": 41}})
     require(updated.get("config", {}).get("execution", {}).get("default_timeout") == 41, "config-batch-set updates execution.default_timeout")
@@ -125,6 +146,10 @@ def verify_api(base_url: str, expected_case_count: int) -> None:
     require(run_case.get("result", {}).get("success") is True, "run-case reports success=true for case_01_smoke_basic")
     report_file = run_case.get("result", {}).get("report_file")
     require(bool(report_file) and Path(report_file).exists(), "run-case writes a report file on disk")
+
+    shell_command = post_json(base_url, {"action": "run-shell-command", "command": "printf WEB_TERM_OK", "target_profile": "local", "timeout": 15})
+    require(shell_command.get("stdout") == "WEB_TERM_OK", "run-shell-command returns stdout for a local command")
+    require(shell_command.get("success") is True, "run-shell-command marks zero-exit commands as success")
 
     validate = post_json(base_url, {"action": "validate-steps", "test_steps": "examples/teststeps/permissions_sanity.json"})
     require(validate.get("step_count", 0) > 0, "validate-steps returns a positive step count")

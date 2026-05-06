@@ -40,6 +40,12 @@ def build_handler(run_callback: Callable[[dict], dict], static_dir: Path | None 
             relative = request_path.strip() or "/"
             if relative in {"/", ""}:
                 candidate = static_root / "index.html"
+            elif relative == "/cases":
+                candidate = static_root / "cases.html"
+            elif relative == "/runs":
+                candidate = static_root / "runs.html"
+            elif relative == "/reports":
+                candidate = static_root / "reports.html"
             elif relative == "/chat":
                 candidate = static_root / "chat.html"
             elif relative == "/models":

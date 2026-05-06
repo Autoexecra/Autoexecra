@@ -212,6 +212,9 @@ Web 页面入口：
 
 ```bash
 xdg-open http://127.0.0.1:8080/
+xdg-open http://127.0.0.1:8080/cases
+xdg-open http://127.0.0.1:8080/runs
+xdg-open http://127.0.0.1:8080/reports
 xdg-open http://127.0.0.1:8080/chat
 xdg-open http://127.0.0.1:8080/models
 xdg-open http://127.0.0.1:8080/settings
@@ -219,15 +222,24 @@ xdg-open http://127.0.0.1:8080/settings
 
 页面职责：
 
-- `/`：执行 plan / suite / case，查看 50 case 摘要、最近报告，并从 case 启动器直接点击执行单个 case
+- `/`：工作台总览，只保留系统概览、工作流入口、就绪状态和手工回归摘要
+- `/cases`：搜索和筛选 50 个回归 case，并直接点击执行单个 case
+- `/runs`：集中执行 plan / suite / case，校验 teststeps，并从 skills 生成新的 teststeps
+- `/reports`：查看历史报告、suite 报告和手工 50 项回归摘要
 - `/chat`：和 agent 进行会话，查看模型路由、建议 case，并可直接触发 case 执行
 - `/models`：配置 provider、角色模型顺序、探测模型可用性
 - `/settings`：快速开关 skills / targets，编辑 `agent` / `execution` / `routing` / `plugins.entries` / `skills.entries` / `targets.entries`
 
 主题说明：
 
-- Web 四个页面共用 20 套主题，数量与 `~/luminChat/Autoexecra` 保持一致
+- Web 七个页面共用 20 套主题，数量与 `~/luminChat/Autoexecra` 保持一致
 - 主题选择通过右上角下拉框切换，保存在浏览器本地
+
+live 验收：
+
+```bash
+python3 scripts/verify_live_web.py --base-url http://127.0.0.1:8080
+```
 ```
 
 ## 5. 输出文件

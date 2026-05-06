@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Embedded Agent · 报告查看</title>
+  <link rel="stylesheet" href="/base.css">
+</head>
+<body data-page="reports">
+  <div class="page">
+    <section class="hero">
+      <div>
+        <div class="badge">Report Hub</div>
+        <h1>报告查看</h1>
+        <p>历史报告、suite 报告和 50 项手工回归摘要都集中到这里。主页面不再承载完整报告列表，避免浏览和执行操作混在一起。</p>
+      </div>
+      <div class="hero-actions">
+        <label class="theme-control" for="themeSelect">
+          <span>主题风格</span>
+          <select id="themeSelect"></select>
+        </label>
+        <button class="btn btn-primary" type="button" onclick="refreshReportsPage()">刷新报告中心</button>
+      </div>
+    </section>
+
+    <nav id="appTabs" class="app-tabs panel panel-strong" aria-label="主功能导航"></nav>
+
+    <nav class="jump-links panel panel-strong" aria-label="报告页面跳转">
+      <a class="jump-link" href="#reportListSection">跳到报告列表</a>
+      <a class="jump-link" href="#reportViewerSection">跳到报告内容</a>
+      <a class="jump-link" href="#manualSkillSection">手工结果转 Skill</a>
+      <a class="jump-link" href="/cases">去测试 Case</a>
+      <a class="jump-link" href="/runs">去执行中心</a>
+      <a class="jump-link" href="/chat">去 Agent 会话</a>
+    </nav>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>报告状态</h2>
+          <p>快速查看最近报告数、suite 报告数和手工回归匹配结论。</p>
+        </div>
+      </div>
+      <div id="reportCards" class="card-grid"></div>
+    </section>
+
+    <section class="report-layout">
+      <aside id="reportListSection" class="panel panel-strong report-sidebar stack">
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2>报告列表</h2>
+            <p>支持按名称、任务说明、路由原因搜索，并按类型过滤。</p>
+          </div>
+        </div>
+        <div class="case-toolbar">
+          <input id="reportSearch" class="case-search" placeholder="搜索报告名 / 任务 / 路由原因">
+          <select id="reportKindFilter" style="max-width:220px;">
+            <option value="all">全部类型</option>
+            <option value="run">单次运行报告</option>
+            <option value="suite">suite 报告</option>
+            <option value="manual-summary">手工回归摘要</option>
+          </select>
+          <button class="btn btn-secondary" type="button" onclick="clearReportFilters()">清空筛选</button>
+        </div>
+        <div id="reportListStatus" class="status-line">正在加载报告列表...</div>
+        <div id="reportList" class="report-list"></div>
+      </aside>
+
+      <main id="reportViewerSection" class="panel panel-strong report-main stack">
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2 id="reportViewerTitle">报告内容</h2>
+            <p>选中左侧报告后，这里展示报告全文和元数据。</p>
+          </div>
+        </div>
+        <div id="reportViewerMeta" class="chip-row"></div>
+        <pre id="reportViewer" class="report-viewer">请选择一份报告。</pre>
+
+        <div class="section-divider"></div>
+
+        <section id="manualSkillSection" class="stack">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>把手工回归总结成 Skill</h2>
+              <p>从 50 个手工 case 里挑一批场景，直接沉淀成一个可复用 skill，并自动带出 teststeps 模板。</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="manualSkillName">skill id</label>
+              <input id="manualSkillName" value="manual-summary-batch">
+            </div>
+            <div class="field">
+              <label for="manualSkillDescription">skill 描述</label>
+              <input id="manualSkillDescription" placeholder="总结某类手工回归场景，作为下一轮预置 skill。">
+            </div>
+          </div>
+          <div class="field">
+            <label for="manualSkillCases">选中的手工 case</label>
+            <textarea id="manualSkillCases" placeholder="case_01_smoke_basic,case_02_smoke_proc"></textarea>
+          </div>
+          <div class="inline-actions">
+            <button class="btn btn-secondary" type="button" onclick="useAllManualCases()">使用全部手工 case</button>
+            <button class="btn btn-secondary" type="button" onclick="useUnmatchedManualCases()">仅使用未匹配 case</button>
+            <button class="btn btn-primary" type="button" onclick="summarizeManualSkill()">生成 Skill</button>
+          </div>
+          <div id="manualSkillStatus" class="status-line">选择一些手工 case，然后生成复用 skill。</div>
+          <div id="manualCasePicker" class="case-chip-grid"></div>
+          <pre id="manualSkillOutput">{}</pre>
+        </section>
+      </main>
+    </section>
+  </div>
+
+  <script src="/shared.js"></script>
+  <script src="/reports.js"></script>
+</body>
+</html>

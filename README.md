@@ -2,7 +2,7 @@
 
 面向嵌入式 Linux 的测试优先多 Agent 智能体。它不是把 Copilot、Codex、Claude Code 的能力原样搬过来，而是先筛掉不适合开发板环境的部分，再把真正有用的能力做成一个更适合板卡测试、脚本生成和问题定位的工具。
 
-当前版本已经实现：多 Agent 协同、技能系统、测试步骤 JSON、失败后诊断、50 case 回归套件、CLI、带 20 套 Autoexecra 同级主题、agent 会话窗口、case 启动器和完整配置页的 Web 控制台、systemd 服务文件、多模型接入框架，以及围绕嵌入式功能测试的报告与 skill 生成。
+当前版本已经实现：多 Agent 协同、技能系统、测试步骤 JSON、失败后诊断、50 case 回归套件、CLI、带 20 套 Autoexecra 同级主题的分页式 Web 控制台（总览、Case、执行中心、报告查看、Agent 会话、模型配置、系统配置）、systemd 服务文件、多模型接入框架，以及围绕嵌入式功能测试的报告与 skill 生成。
 
 ## 1. 设计原则
 
@@ -237,7 +237,10 @@ python3 main.py --config config.json web --host 0.0.0.0 --port 8080
 
 Web 控制台页面：
 
-- `/`：总览、执行、单 case、teststeps 生成、最近运行、50 case 摘要和可直接点击执行的 case 启动器
+- `/`：只保留工作台总览、工作流入口、就绪状态和手工回归摘要
+- `/cases`：50 个回归 case 的搜索、筛选、手工结论对照和一键执行
+- `/runs`：plan 校验、plan 执行、suite/case 运行、skill 生成 teststeps
+- `/reports`：历史报告列表、suite 报告和手工回归摘要查看
 - `/chat`：agent 会话窗口，显示模型路由、建议 case，并可直接触发 `run-case`
 - `/models`：provider 与角色模型顺序配置
 - `/settings`：skills / targets 快速开关和完整 JSON 配置编辑
@@ -300,11 +303,13 @@ Web 控制台页面：
 
 - `python3 -m pytest -q` 通过，当前为 `15 passed`
 - `python3 -m pytest -q tests/test_web.py` 通过
+- `python3 scripts/verify_live_web.py --base-url http://127.0.0.1:8080` 通过
 - 新增 `permissions_sanity`、`performance_smoke`、`stability_loop`、`gpio_inventory`、`i2c_inventory`、`uart_inventory` 已逐个执行成功
 - 更新后的 `catalogs/embedded_regression_suite.json` 已按 `run-case` 串行逐条执行 50 次，`matched_expectation = 50/50`
-- 本地 Web 服务已验证 `/`、`/chat`、`/models`、`/settings`、`/health`、`/api/overview`
+- live Web 已验证 `/`、`/cases`、`/runs`、`/reports`、`/chat`、`/models`、`/settings`、`/health`、`/api/overview`
 - `action=agent-chat` 已返回模型路由信息和建议 case
-- 首页 case 启动器和 20 主题约束已进入自动化测试
+- 浏览器已实测 `Case` 搜索页、`执行中心`、`报告查看` 和 `Agent 会话` 的核心交互
+- 20 主题、多页面导航和新页面资产已进入自动化测试
 - `tags`
 - `on_failure_skills`
 

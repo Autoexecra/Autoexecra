@@ -203,18 +203,21 @@
 
 ### 7.1 页面分层
 
-Web UI 不是把 CLI 输出直接包一层，而是拆成四个页面：
+Web UI 不再把所有动作塞进一个大页，而是拆成七个页面：
 
-- `/`：运维和测试执行入口，包含 50 case 摘要与 case 启动器
+- `/`：工作台总览，只保留总览指标、工作流入口、就绪状态和最近摘要
+- `/cases`：Case 搜索、筛选、手工结论对照和一键执行
+- `/runs`：plan / suite / case 执行中心和 skill 生成 teststeps
+- `/reports`：历史报告、suite 报告和手工回归摘要查看
 - `/chat`：agent 会话窗口，显示模型路由、建议 case、快捷提问和会话历史
 - `/models`：模型 / provider 管理
 - `/settings`：系统、skills、targets 配置
 
 这样做的原因是嵌入式现场通常需要：
 
-- 先确认模型与凭证状态
-- 再切换 target / skills 配置
-- 最后执行 plan、case 或生成 teststeps
+- 先从总览判断当前环境是否就绪
+- 再在 Case / 执行中心 / 报告中心之间按任务切换，而不是在一个长页面来回滚动
+- 需要时再进入 chat、模型配置和系统配置页做辅助操作
 
 ### 7.2 API 设计
 

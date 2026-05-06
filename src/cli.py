@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -70,6 +71,30 @@ def build_parser() -> argparse.ArgumentParser:
     role_models_parser = sub.add_parser("set-role-models", help="set ordered model keys for one agent role")
     role_models_parser.add_argument("--role", required=True, help="planner/tester/validator/reporter/skill")
     role_models_parser.add_argument("--models", required=True, help="comma-separated provider keys")
+
+    add_case_parser = sub.add_parser("add-case", help="create or update one suite case")
+    add_case_parser.add_argument("--suite", required=True, help="path to suite json")
+    add_case_parser.add_argument("--id", required=True, dest="case_id", help="case id")
+    add_case_parser.add_argument("--test-steps", required=True, help="path to test steps json")
+    add_case_parser.add_argument("--task", default="", help="task description")
+    add_case_parser.add_argument("--skills", default="", help="comma-separated skills")
+    add_case_parser.add_argument("--description", default="", help="case description")
+    add_case_parser.add_argument("--expected-failure", action="store_true", help="mark the case as expected to fail")
+    add_case_parser.add_argument("--overwrite", action="store_true", help="replace an existing case with the same id")
+
+    summarize_skill_parser = sub.add_parser("summarize-manual-skill", help="generate a reusable skill from manual regression results")
+    summarize_skill_parser.add_argument("--name", required=True, help="generated skill id/name")
+    summarize_skill_parser.add_argument("--cases", default="", help="comma-separated manual case ids, default is all cases")
+    summarize_skill_parser.add_argument("--description", default="", help="skill description")
+    summarize_skill_parser.add_argument("--manual-results", default="", help="optional manual results json path")
+    summarize_skill_parser.add_argument("--overwrite", action="store_true", help="replace an existing generated skill file")
+
+    shell_parser = sub.add_parser("run-shell-command", help="run one shell command through the configured target profile")
+    shell_parser.add_argument("--command", required=True, help="shell command to run")
+    shell_parser.add_argument("--cwd", default="", help="working directory relative to project root or target workspace")
+    shell_parser.add_argument("--target-profile", default="local", help="target profile name")
+    shell_parser.add_argument("--timeout", default=30, type=int, help="command timeout in seconds")
+    shell_parser.add_argument("--env", default="", help="JSON object with environment variables")
 
     web_parser = sub.add_parser("web", help="start web server")
     web_parser.add_argument("--host", default="0.0.0.0")
@@ -220,6 +245,55 @@ def _set_role_models_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_case_command(args: argparse.Namespace) -> int:
+    orchestrator = _orchestrator(args.config)
+    skills = [item.strip() for item in args.skills.split(",") if item.strip()] if args.skills else []
+    result = orchestrator.save_case(
+        suite_path=args.suite,
+        case_payload={
+            "id": args.case_id,
+            "test_steps": args.test_steps,
+            "task": args.task,
+            "skills": skills,
+            "expected_success": not args.expected_failure,
+            "description": args.description,
+        },
+        overwrite=args.overwrite,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _summarize_manual_skill_command(args: argparse.Namespace) -> int:
+    orchestrator = _orchestrator(args.config)
+    case_ids = [item.strip() for item in args.cases.split(",") if item.strip()] if args.cases else []
+    result = orchestrator.summarize_manual_results_to_skill(
+        name=args.name,
+        case_ids=case_ids,
+        description=args.description,
+        results_path=args.manual_results,
+        overwrite=args.overwrite,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _run_shell_command_cli(args: argparse.Namespace) -> int:
+    orchestrator = _orchestrator(args.config)
+    env_payload = parse_config_value(args.env) if args.env else {}
+    if env_payload and not isinstance(env_payload, dict):
+        raise ValueError("env must be a JSON object")
+    result = orchestrator.run_shell_command(
+        command=args.command,
+        cwd=args.cwd,
+        target_profile=args.target_profile,
+        timeout=args.timeout,
+        env=env_payload,
+    )
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("success") else 1
+
+
 def _list_example_teststeps(project_root: Path) -> list[dict]:
     examples_dir = project_root / "examples" / "teststeps"
     items: list[dict] = []
@@ -284,32 +358,66 @@ def _recent_runs(orchestrator: EmbeddedAgentOrchestrator) -> list[dict]:
 
 
 def _manual_results(orchestrator: EmbeddedAgentOrchestrator) -> dict:
-    results_file = orchestrator.reports_dir / "manual-50-case-results.json"
-    summary_file = orchestrator.reports_dir / "manual-50-case-summary.md"
-    if not results_file.exists():
-        return {"exists": False, "results_path": str(results_file), "summary_path": str(summary_file)}
-    try:
-        payload = json.loads(results_file.read_text(encoding="utf-8"))
-    except Exception as exc:
-        return {"exists": True, "error": str(exc), "results_path": str(results_file), "summary_path": str(summary_file)}
+    return orchestrator.manual_results()
 
-    matched = 0
-    failed_cases: list[dict] = []
-    for item in payload:
-        if item.get("matched_expectation"):
-            matched += 1
-        else:
-            failed_cases.append(item)
-    return {
-        "exists": True,
-        "results_path": str(results_file),
-        "summary_path": str(summary_file),
-        "total": len(payload),
-        "matched": matched,
-        "failed": len(payload) - matched,
-        "items": payload[:50],
-        "unmatched": failed_cases,
-    }
+
+def _report_kind(file_path: Path) -> str:
+    if file_path.name == "manual-50-case-summary.md":
+        return "manual-summary"
+    if file_path.name.startswith("suite-"):
+        return "suite"
+    return "run"
+
+
+def _report_metadata(file_path: Path) -> dict:
+    metadata_file = file_path.with_suffix(".json")
+    if not metadata_file.exists():
+        return {}
+    try:
+        payload = json.loads(metadata_file.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return payload if isinstance(payload, dict) else {}
+
+
+def _list_reports(orchestrator: EmbeddedAgentOrchestrator) -> dict:
+    project_root = Path(orchestrator.project_root).resolve()
+    items: list[dict] = []
+    for file_path in sorted(orchestrator.reports_dir.glob("*.md"), key=lambda item: item.stat().st_mtime, reverse=True):
+        stats = file_path.stat()
+        metadata = _report_metadata(file_path)
+        items.append(
+            {
+                "name": file_path.name,
+                "path": str(file_path.relative_to(project_root)),
+                "kind": _report_kind(file_path),
+                "updated_at": datetime.fromtimestamp(stats.st_mtime, tz=timezone.utc).astimezone().isoformat(timespec="seconds"),
+                "size": stats.st_size,
+                "task": str(metadata.get("task", "")),
+                "plan_name": str(metadata.get("plan_name", "")),
+                "passed": metadata.get("passed"),
+                "skills": metadata.get("skills", []),
+                "route_reason": str(metadata.get("route_reason", "")),
+            }
+        )
+    return {"reports": items, "manual_results": _manual_results(orchestrator)}
+
+
+def _resolve_report_path(orchestrator: EmbeddedAgentOrchestrator, report_path: str) -> Path:
+    if not report_path:
+        raise ValueError("path is required")
+    project_root = Path(orchestrator.project_root).resolve()
+    candidate = Path(report_path)
+    if candidate.is_absolute():
+        candidate = candidate.resolve()
+    else:
+        candidate = (project_root / report_path).resolve()
+    reports_root = orchestrator.reports_dir.resolve()
+    if candidate != reports_root and reports_root not in candidate.parents:
+        raise ValueError("report path must stay inside reports directory")
+    if not candidate.exists() or not candidate.is_file():
+        raise ValueError("report not found")
+    return candidate
 
 
 def _build_overview(config_path: str, orchestrator: EmbeddedAgentOrchestrator) -> dict:
@@ -342,6 +450,18 @@ def _web_command(args: argparse.Namespace) -> int:
             return _build_overview(args.config, orchestrator)
         if action == "manual-results":
             return _manual_results(orchestrator)
+        if action == "list-reports":
+            return _list_reports(orchestrator)
+        if action == "read-report":
+            report_path = str(payload.get("path", "")).strip()
+            report_file = _resolve_report_path(orchestrator, report_path)
+            return {
+                "name": report_file.name,
+                "path": str(report_file.relative_to(Path(orchestrator.project_root).resolve())),
+                "kind": _report_kind(report_file),
+                "content": report_file.read_text(encoding="utf-8"),
+                "metadata": _report_metadata(report_file),
+            }
         if action == "validate-steps":
             test_steps = str(payload.get("test_steps", "")).strip()
             if not test_steps:
@@ -399,6 +519,51 @@ def _web_command(args: argparse.Namespace) -> int:
                 output_path=str(payload.get("output", "")).strip(),
                 target=str(payload.get("target", "embedded-linux")).strip() or "embedded-linux",
                 target_profile=str(payload.get("target_profile", "local")).strip() or "local",
+            )
+        if action == "add-case":
+            suite = str(payload.get("suite", "")).strip()
+            if not suite:
+                raise ValueError("suite is required")
+            case_payload = {
+                "id": str(payload.get("id", "")).strip(),
+                "test_steps": str(payload.get("test_steps", "")).strip(),
+                "task": str(payload.get("task", "")).strip(),
+                "skills": payload.get("skills", []),
+                "expected_success": bool(payload.get("expected_success", True)),
+                "description": str(payload.get("description", "")).strip(),
+            }
+            return orchestrator.save_case(suite_path=suite, case_payload=case_payload, overwrite=bool(payload.get("overwrite", False)))
+        if action == "summarize-manual-skill":
+            name = str(payload.get("name", "")).strip()
+            if not name:
+                raise ValueError("name is required")
+            case_ids = payload.get("case_ids", payload.get("cases", []))
+            if isinstance(case_ids, str):
+                case_ids = [item.strip() for item in case_ids.split(",") if item.strip()]
+            if case_ids and not isinstance(case_ids, list):
+                raise ValueError("case_ids must be a list")
+            return orchestrator.summarize_manual_results_to_skill(
+                name=name,
+                case_ids=list(case_ids) if isinstance(case_ids, list) else [],
+                description=str(payload.get("description", "")).strip(),
+                results_path=str(payload.get("manual_results", "")).strip(),
+                overwrite=bool(payload.get("overwrite", False)),
+            )
+        if action == "run-shell-command":
+            command = str(payload.get("command", "")).strip()
+            if not command:
+                raise ValueError("command is required")
+            env_payload = payload.get("env", {})
+            if isinstance(env_payload, str):
+                env_payload = parse_config_value(env_payload) if env_payload.strip() else {}
+            if env_payload and not isinstance(env_payload, dict):
+                raise ValueError("env must be an object")
+            return orchestrator.run_shell_command(
+                command=command,
+                cwd=str(payload.get("cwd", "")).strip(),
+                target_profile=str(payload.get("target_profile", "local")).strip() or "local",
+                timeout=int(payload.get("timeout", 30) or 30),
+                env=env_payload,
             )
         if action == "agent-chat":
             message = str(payload.get("message", "")).strip()
@@ -493,6 +658,12 @@ def main(argv: list[str] | None = None) -> int:
         return _config_set_command(args)
     if args.command == "set-role-models":
         return _set_role_models_command(args)
+    if args.command == "add-case":
+        return _add_case_command(args)
+    if args.command == "summarize-manual-skill":
+        return _summarize_manual_skill_command(args)
+    if args.command == "run-shell-command":
+        return _run_shell_command_cli(args)
     if args.command == "web":
         return _web_command(args)
 

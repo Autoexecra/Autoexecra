@@ -224,3 +224,165 @@ Generate test steps that coordinate a helper server over SSH.
     assert result["plan"]["target_profile"] == "helper_ssh"
     assert result["plan"]["steps"][0]["executor"] == "ssh"
     assert result["fallback"] is True
+
+
+def test_save_case_creates_and_updates_suite(tmp_path: Path) -> None:
+    config_file = tmp_path / "config.json"
+    config_file.write_text("{}", encoding="utf-8")
+
+    steps_file = tmp_path / "steps.json"
+    steps_file.write_text(
+        json.dumps(
+            {
+                "name": "saved_case",
+                "steps": [
+                    {
+                        "id": "echo_01",
+                        "name": "echo",
+                        "command": "echo ok",
+                        "timeout": 5,
+                        "expect": {"contains": "ok", "exit_code": 0},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    suite_file = tmp_path / "suite.json"
+    suite_file.write_text(json.dumps({"name": "suite", "cases": []}), encoding="utf-8")
+
+    config = load_config(str(config_file))
+    orchestrator = EmbeddedAgentOrchestrator(config=config, project_root=str(tmp_path))
+
+    created = orchestrator.save_case(
+        str(suite_file),
+        {
+            "id": "case_new",
+            "test_steps": str(steps_file),
+            "task": "新增 case",
+            "skills": ["basic_env"],
+            "expected_success": True,
+            "description": "初始描述",
+        },
+    )
+    updated = orchestrator.save_case(
+        str(suite_file),
+        {
+            "id": "case_new",
+            "test_steps": str(steps_file),
+            "task": "更新 case",
+            "skills": ["basic_env", "shell_tools"],
+            "expected_success": False,
+            "description": "更新后的描述",
+        },
+        overwrite=True,
+    )
+
+    payload = json.loads(suite_file.read_text(encoding="utf-8"))
+    assert created["action"] == "created"
+    assert created["test_steps_exists"] is True
+    assert updated["action"] == "updated"
+    assert payload["cases"][0]["description"] == "更新后的描述"
+    assert payload["cases"][0]["expected_success"] is False
+
+
+def test_summarize_manual_results_to_skill_creates_generated_skill(tmp_path: Path) -> None:
+    config_file = tmp_path / "config.json"
+    config_file.write_text("{}", encoding="utf-8")
+
+    reports_dir = tmp_path / "reports"
+    reports_dir.mkdir()
+    manual_results_file = reports_dir / "manual-50-case-results.json"
+    manual_results_file.write_text(
+        json.dumps(
+            [
+                {
+                    "case_id": "case_manual_01",
+                    "matched_expectation": True,
+                    "stdout": json.dumps(
+                        {
+                            "case": {
+                                "id": "case_manual_01",
+                                "test_steps": "examples/teststeps/demo.json",
+                                "task": "手工冒烟",
+                                "skills": ["basic_env", "shell_tools"],
+                                "description": "从手工结果沉淀 skill",
+                            },
+                            "result": {
+                                "report_file": str(reports_dir / "manual-report.md"),
+                                "raw": {
+                                    "test_result": {
+                                        "step_results": [
+                                            {
+                                                "id": "step_01",
+                                                "name": "Check kernel",
+                                                "command": "uname -a",
+                                                "passed": True,
+                                                "exit_code": 0,
+                                                "stdout": "Linux\n",
+                                                "stderr": "",
+                                                "duration_seconds": 0.1,
+                                                "executor": "local",
+                                                "target_profile": "local",
+                                                "attempt": 1,
+                                                "working_dir": str(tmp_path),
+                                                "reason": "",
+                                            },
+                                            {
+                                                "id": "step_02",
+                                                "name": "Check logs",
+                                                "command": "dmesg | tail -n 5",
+                                                "passed": False,
+                                                "exit_code": 1,
+                                                "stdout": "",
+                                                "stderr": "permission denied",
+                                                "duration_seconds": 0.2,
+                                                "executor": "local",
+                                                "target_profile": "local",
+                                                "attempt": 1,
+                                                "working_dir": str(tmp_path),
+                                                "reason": "exit_code expected 0, got 1",
+                                            },
+                                        ]
+                                    }
+                                },
+                            },
+                        },
+                        ensure_ascii=False,
+                    ),
+                }
+            ],
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    config = load_config(str(config_file))
+    orchestrator = EmbeddedAgentOrchestrator(config=config, project_root=str(tmp_path))
+    result = orchestrator.summarize_manual_results_to_skill(name="manual-summary-demo", case_ids=["case_manual_01"])
+
+    generated_skill = json.loads(Path(result["path"]).read_text(encoding="utf-8"))
+    assert Path(result["path"]).exists()
+    assert result["skill_id"] == "manual-summary-demo"
+    assert result["case_count"] == 1
+    assert generated_skill["pre_steps"][0]["command"] == "uname -a"
+    assert generated_skill["failure_steps"]
+    assert generated_skill["test_steps_template"]["auto_skills"] == ["manual-summary-demo"]
+
+
+def test_run_shell_command_returns_terminal_payload(tmp_path: Path) -> None:
+    config_file = tmp_path / "config.json"
+    config_file.write_text("{}", encoding="utf-8")
+
+    config = load_config(str(config_file))
+    orchestrator = EmbeddedAgentOrchestrator(config=config, project_root=str(tmp_path))
+    result = orchestrator.run_shell_command(
+        command="printf '%s' \"$TERM_FLAG\"",
+        cwd="runtime/web-terminal",
+        env={"TERM_FLAG": "TERM_OK"},
+    )
+
+    assert result["success"] is True
+    assert result["stdout"] == "TERM_OK"
+    assert result["target_profile"] == "local"
+    assert result["working_dir"].endswith("runtime/web-terminal")

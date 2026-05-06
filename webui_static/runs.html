@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Embedded Agent · 执行中心</title>
+  <link rel="stylesheet" href="/base.css">
+</head>
+<body data-page="runs">
+  <div class="page">
+    <section class="hero">
+      <div>
+        <div class="badge">Execution Center</div>
+        <h1>执行中心</h1>
+        <p>把 plan 校验、plan 执行、suite/case 运行和 teststeps 生成集中到一个页面。这里只处理“执行动作”，不再混入 50 个 case 列表和报告浏览。</p>
+      </div>
+      <div class="hero-actions">
+        <label class="theme-control" for="themeSelect">
+          <span>主题风格</span>
+          <select id="themeSelect"></select>
+        </label>
+        <button class="btn btn-primary" type="button" onclick="loadRunsPage()">刷新执行上下文</button>
+      </div>
+    </section>
+
+    <nav id="appTabs" class="app-tabs panel panel-strong" aria-label="主功能导航"></nav>
+
+    <nav class="jump-links panel panel-strong" aria-label="执行中心跳转">
+      <a class="jump-link" href="#planSection">单个 Plan</a>
+      <a class="jump-link" href="#suiteSection">Suite / Case</a>
+      <a class="jump-link" href="#generateSection">生成 Teststeps</a>
+      <a class="jump-link" href="#terminalSection">网页终端</a>
+      <a class="jump-link" href="#actionOutputPanel">执行反馈</a>
+      <a class="jump-link" href="/cases">去测试 Case</a>
+      <a class="jump-link" href="/reports">去报告查看</a>
+    </nav>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>执行就绪度</h2>
+          <p>显示默认套件、样例数量、最近运行和模型就绪状态。</p>
+        </div>
+      </div>
+      <div id="runOverviewCards" class="card-grid"></div>
+    </section>
+
+    <section class="split">
+      <div class="stack">
+        <section id="planSection" class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>单个 Plan</h2>
+              <p>先校验，再执行。适合针对某个 teststeps 文件做快速验证。</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="testStepsPath">测试步骤文件</label>
+              <input id="testStepsPath" value="examples/teststeps/smoke_gpio.json">
+            </div>
+            <div class="field">
+              <label for="taskText">任务说明</label>
+              <input id="taskText" value="板卡功能测试">
+            </div>
+          </div>
+          <div class="field">
+            <label for="skillsText">skills</label>
+            <input id="skillsText" value="basic_env">
+          </div>
+          <div class="inline-actions">
+            <button class="btn btn-secondary" type="button" onclick="validatePlan()">校验 teststeps</button>
+            <button class="btn btn-primary" type="button" onclick="runPlan()">运行单 plan</button>
+          </div>
+        </section>
+
+        <section id="suiteSection" class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>Suite / Case</h2>
+              <p>在执行中心处理套件和单 case 运行，和 Case 页面的一键启动互补。</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="suitePath">suite 文件</label>
+              <input id="suitePath" value="catalogs/embedded_regression_suite.json">
+            </div>
+            <div class="field">
+              <label for="caseId">case id</label>
+              <input id="caseId" value="case_01_smoke_basic">
+            </div>
+          </div>
+          <div class="inline-actions">
+            <button class="btn btn-secondary" type="button" onclick="runSuite()">运行 suite</button>
+            <button class="btn btn-primary" type="button" onclick="runCase()">运行 case</button>
+          </div>
+        </section>
+
+        <section id="generateSection" class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>从 Skill 生成 Teststeps</h2>
+              <p>适合把已有 skills 组合成新的 teststeps JSON，并直接回填到上方执行区。</p>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="genTarget">生成目标</label>
+              <input id="genTarget" value="embedded-linux-with-helper">
+            </div>
+            <div class="field">
+              <label for="genTargetProfile">生成 target profile</label>
+              <input id="genTargetProfile" value="helper_ssh">
+            </div>
+            <div class="field">
+              <label for="genOutput">生成输出文件</label>
+              <input id="genOutput" value="runtime/generated-remote-iperf-web.json">
+            </div>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="generatePlan()">从 skill 生成 teststeps</button>
+        </section>
+
+        <section id="terminalSection" class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>网页终端</h2>
+              <p>可以直接输入一条命令，通过当前 target profile 执行；同时也会把 run-plan / run-case 的步骤命令回放在这里。</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="terminalCommand">命令行</label>
+            <textarea id="terminalCommand" placeholder="uname -a && cat /etc/os-release"></textarea>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="terminalCwd">工作目录</label>
+              <input id="terminalCwd" placeholder="runtime/web-terminal">
+            </div>
+            <div class="field">
+              <label for="terminalTargetProfile">target profile</label>
+              <input id="terminalTargetProfile" value="local">
+            </div>
+            <div class="field">
+              <label for="terminalTimeout">超时秒数</label>
+              <input id="terminalTimeout" type="number" value="30" min="1">
+            </div>
+          </div>
+          <div class="field">
+            <label for="terminalEnv">环境变量 JSON</label>
+            <textarea id="terminalEnv" placeholder='{"BOARD_MODE":"diag"}'></textarea>
+          </div>
+          <div class="inline-actions">
+            <button class="btn btn-primary" type="button" onclick="runTerminalCommand()">执行命令</button>
+            <button class="btn btn-secondary" type="button" onclick="clearTerminalHistory()">清空回放</button>
+          </div>
+          <div id="terminalStatus" class="status-line">等待输入命令。</div>
+          <div id="terminalOutput" class="terminal-log"></div>
+        </section>
+      </div>
+
+      <aside class="stack">
+        <section class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>样例快速填充</h2>
+              <p>常用样例可以直接点按，自动回填 teststeps 和任务说明。</p>
+            </div>
+          </div>
+          <div id="exampleQuickFill" class="list-grid"></div>
+        </section>
+
+        <section id="actionOutputPanel" class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>执行反馈</h2>
+              <p>所有动作的返回结果统一显示在这里，避免页面来回滚动。</p>
+            </div>
+          </div>
+          <div id="actionStatus" class="status-line">等待操作。</div>
+          <pre id="actionOutput">{}</pre>
+        </section>
+
+        <section class="panel panel-strong stack" style="padding:20px;">
+          <div class="section-head" style="padding:0;">
+            <div>
+              <h2>最近执行</h2>
+              <p>最近运行摘要保留在执行中心，便于反复调试当前动作。</p>
+            </div>
+          </div>
+          <div id="recentRuns" class="list-grid"></div>
+        </section>
+      </aside>
+    </section>
+  </div>
+
+  <script src="/shared.js"></script>
+  <script src="/runs.js"></script>
+</body>
+</html>

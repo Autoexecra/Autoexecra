@@ -6,7 +6,7 @@
   <title>Embedded Agent · 系统配置中心</title>
   <link rel="stylesheet" href="/base.css">
 </head>
-<body>
+<body data-page="settings">
   <div class="page">
     <section class="hero">
       <div>
@@ -19,12 +19,11 @@
           <span>主题风格</span>
           <select id="themeSelect"></select>
         </label>
-        <a class="btn btn-ghost" href="/chat">Agent 会话</a>
-        <a class="btn btn-ghost" href="/">控制台</a>
-        <a class="btn btn-ghost" href="/models">模型配置</a>
         <button class="btn btn-primary" type="button" onclick="saveSettings()">保存系统配置</button>
       </div>
     </section>
+
+    <nav id="appTabs" class="app-tabs panel panel-strong" aria-label="主功能导航"></nav>
 
     <section class="panel panel-strong stack" style="padding:20px;">
       <div class="section-head" style="padding:0;">

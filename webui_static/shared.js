@@ -21,6 +21,16 @@ const THEMES = [
   {id: 'maple-study', name: '枫糖书房'},
 ];
 
+const APP_TABS = [
+  {id: 'dashboard', href: '/', name: '总览'},
+  {id: 'cases', href: '/cases', name: '测试 Case'},
+  {id: 'runs', href: '/runs', name: '执行中心'},
+  {id: 'reports', href: '/reports', name: '报告查看'},
+  {id: 'chat', href: '/chat', name: 'Agent 会话'},
+  {id: 'models', href: '/models', name: '模型配置'},
+  {id: 'settings', href: '/settings', name: '系统配置'},
+];
+
 function loadStoredJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -71,6 +81,17 @@ function initThemeSelector() {
   select.addEventListener('change', (event) => applyTheme(event.target.value));
 }
 
+function initAppTabs() {
+  const host = document.getElementById('appTabs');
+  if (!host) {
+    return;
+  }
+  const current = document.body.dataset.page || 'dashboard';
+  host.innerHTML = APP_TABS.map((tab) => `
+    <a class="app-tab ${tab.id === current ? 'active' : ''}" href="${tab.href}">${tab.name}</a>
+  `).join('');
+}
+
 async function fetchJson(url, options) {
   const response = await fetch(url, options);
   const data = await response.json().catch(() => ({}));
@@ -94,6 +115,22 @@ function escapeHtml(value) {
 
 function prettyJson(value) {
   return JSON.stringify(value, null, 2);
+}
+
+function tryParseJson(text, fallback = {}) {
+  const raw = String(text || '').trim();
+  if (!raw) {
+    return fallback;
+  }
+  try {
+    return JSON.parse(raw);
+  } catch (_) {
+    return fallback;
+  }
+}
+
+function splitCsv(value) {
+  return String(value || '').split(',').map((item) => item.trim()).filter(Boolean);
 }
 
 function setStatus(id, message, kind = '') {
@@ -133,4 +170,96 @@ function renderPath(value) {
   return value ? `<code>${escapeHtml(value)}</code>` : '<span class="helper">无</span>';
 }
 
+function formatDateTime(value) {
+  if (!value) {
+    return '未知时间';
+  }
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return String(value);
+  }
+  return parsed.toLocaleString('zh-CN', {hour12: false});
+}
+
+function shortText(value, limit = 140) {
+  const raw = String(value ?? '').trim();
+  if (raw.length <= limit) {
+    return raw;
+  }
+  return `${raw.slice(0, limit - 1)}...`;
+}
+
+function extractStepResults(payload) {
+  if (Array.isArray(payload?.result?.raw?.test_result?.step_results)) {
+    return payload.result.raw.test_result.step_results;
+  }
+  if (Array.isArray(payload?.raw?.test_result?.step_results)) {
+    return payload.raw.test_result.step_results;
+  }
+  return [];
+}
+
+function buildTerminalEntriesFromSteps(steps, source = '') {
+  if (!Array.isArray(steps)) {
+    return [];
+  }
+  return steps.map((step, index) => ({
+    id: step.id || `${source || 'step'}-${index + 1}`,
+    title: step.name || step.id || `步骤 ${index + 1}`,
+    source,
+    success: Boolean(step.passed),
+    exitCode: step.exit_code,
+    command: step.command || '',
+    stdout: step.stdout || '',
+    stderr: step.stderr || '',
+    workingDir: step.working_dir || '',
+    targetProfile: step.target_profile || 'local',
+    executor: step.executor || 'local',
+    durationSeconds: step.duration_seconds,
+    attempt: step.attempt,
+    reason: step.reason || '',
+  }));
+}
+
+function renderTerminalEntries(entries, emptyText = '暂无终端记录。') {
+  if (!entries || !entries.length) {
+    return `<div class="helper">${escapeHtml(emptyText)}</div>`;
+  }
+  return entries.map((entry) => {
+    const chips = [
+      entry.source,
+      entry.executor,
+      entry.targetProfile,
+      entry.workingDir,
+      Number.isFinite(entry.exitCode) ? `exit=${entry.exitCode}` : '',
+      Number.isFinite(entry.durationSeconds) ? `${entry.durationSeconds.toFixed(3)}s` : '',
+      entry.attempt ? `attempt ${entry.attempt}` : '',
+    ].filter(Boolean);
+    return `
+      <article class="terminal-entry ${entry.success ? 'ok' : 'warn'}">
+        <div class="terminal-head">
+          <div>
+            <h4>${escapeHtml(entry.title || '命令输出')}</h4>
+            <div class="terminal-meta">${renderPills(chips)}</div>
+          </div>
+          <span class="chip">${entry.success ? 'SUCCESS' : 'NONZERO'}</span>
+        </div>
+        <pre class="terminal-command">${escapeHtml(entry.command || '')}</pre>
+        ${entry.reason ? `<div class="helper">${escapeHtml(entry.reason)}</div>` : ''}
+        <div class="terminal-streams">
+          <div>
+            <div class="helper">stdout</div>
+            <pre class="terminal-stream">${escapeHtml(entry.stdout || '')}</pre>
+          </div>
+          <div>
+            <div class="helper">stderr</div>
+            <pre class="terminal-stream ${entry.stderr ? 'has-error' : ''}">${escapeHtml(entry.stderr || '')}</pre>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
 window.addEventListener('DOMContentLoaded', initThemeSelector);
+window.addEventListener('DOMContentLoaded', initAppTabs);
