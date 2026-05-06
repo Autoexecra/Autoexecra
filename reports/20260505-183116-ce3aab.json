@@ -1,0 +1,18 @@
+{
+  "run_id": "20260505-183116-ce3aab",
+  "task": "web 冒烟测试",
+  "plan_name": "gpio_smoke_test",
+  "passed": true,
+  "failed_steps": [],
+  "planner_model": "gpt-5-mini",
+  "tester_model": "gpt-5-mini",
+  "validator_model": "gpt-5-mini",
+  "reporter_model": "gpt-5-mini",
+  "skill_model": "gpt-5-mini",
+  "route_reason": "complexity_score=5, history_failures=True, prefer free/lightweight models",
+  "skills": [
+    "basic_env"
+  ],
+  "report_file": "/home/yanggan/luminChat/embedded-agent/reports/20260505-183116-ce3aab.md",
+  "generated_skill_file": "/home/yanggan/luminChat/embedded-agent/skills/generated-20260505-183116-ce3aab.skill.json"
+}

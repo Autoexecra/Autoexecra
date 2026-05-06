@@ -1,0 +1,14 @@
+[Unit]
+Description=Embedded Linux Test Agent
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/embedded-agent
+ExecStart=/usr/bin/python3 /opt/embedded-agent/main.py --config /etc/embedded-agent/config.json web --host 0.0.0.0 --port 8080
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

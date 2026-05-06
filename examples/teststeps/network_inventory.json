@@ -1,0 +1,19 @@
+{
+  "name": "network_inventory",
+  "description": "Capture lightweight network-related board data without requiring external connectivity.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "net_01",
+      "name": "Inspect proc net",
+      "command": "cat /proc/net/dev && echo NET_OK",
+      "timeout": 20,
+      "tags": ["network"],
+      "expect": {
+        "contains": "NET_OK",
+        "exit_code": 0
+      }
+    }
+  ]
+}

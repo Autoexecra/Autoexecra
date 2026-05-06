@@ -1,0 +1,64 @@
+{
+  "name": "embedded_regression_suite_50",
+  "cases": [
+    {"id": "case_01_smoke_basic", "test_steps": "examples/teststeps/smoke_gpio.json", "task": "基础冒烟测试", "skills": ["basic_env"], "expected_success": true, "description": "基础环境 + 冒烟检查"},
+    {"id": "case_02_smoke_proc", "test_steps": "examples/teststeps/smoke_gpio.json", "task": "冒烟 + procfs", "skills": ["basic_env", "procfs_snapshot"], "expected_success": true, "description": "冒烟测试前采集 procfs"},
+    {"id": "case_03_smoke_process", "test_steps": "examples/teststeps/smoke_gpio.json", "task": "冒烟 + 进程快照", "skills": ["process_snapshot"], "expected_success": true, "description": "冒烟测试前采集进程信息"},
+    {"id": "case_04_smoke_python", "test_steps": "examples/teststeps/smoke_gpio.json", "task": "冒烟 + Python 运行时", "skills": ["python_runtime"], "expected_success": true, "description": "冒烟测试前确认 Python 运行时"},
+    {"id": "case_05_smoke_shell", "test_steps": "examples/teststeps/smoke_gpio.json", "task": "冒烟 + shell 工具", "skills": ["shell_tools"], "expected_success": true, "description": "冒烟测试前确认 shell 文本工具"},
+
+    {"id": "case_06_filesystem_basic", "test_steps": "examples/teststeps/filesystem_sanity.json", "task": "文件系统基础测试", "skills": ["filesystem_prep"], "expected_success": true, "description": "文件系统基础场景"},
+    {"id": "case_07_filesystem_cleanup", "test_steps": "examples/teststeps/filesystem_sanity.json", "task": "文件系统 + 清理", "skills": ["filesystem_prep", "workspace_cleanup"], "expected_success": true, "description": "文件系统场景前清理工作区"},
+    {"id": "case_08_archive_fs", "test_steps": "examples/teststeps/archive_roundtrip.json", "task": "归档回环测试", "skills": ["filesystem_prep", "archive_tools"], "expected_success": true, "description": "验证归档能力"},
+    {"id": "case_09_symlink_fs", "test_steps": "examples/teststeps/symlink_stat.json", "task": "符号链接测试", "skills": ["filesystem_prep"], "expected_success": true, "description": "验证符号链接与 stat"},
+    {"id": "case_10_env_fs", "test_steps": "examples/teststeps/env_injection.json", "task": "环境变量注入测试", "skills": ["filesystem_prep"], "expected_success": true, "description": "验证 env 与 cwd"},
+
+    {"id": "case_11_procfs_core", "test_steps": "examples/teststeps/procfs_core.json", "task": "procfs 核心检查", "skills": ["procfs_snapshot"], "expected_success": true, "description": "验证 uptime 与 cmdline"},
+    {"id": "case_12_procfs_basicenv", "test_steps": "examples/teststeps/procfs_core.json", "task": "procfs + 基础环境", "skills": ["basic_env", "procfs_snapshot"], "expected_success": true, "description": "叠加基础环境采集"},
+    {"id": "case_13_process_inventory", "test_steps": "examples/teststeps/process_inventory.json", "task": "进程清单测试", "skills": ["process_snapshot"], "expected_success": true, "description": "验证当前进程与快照采集"},
+    {"id": "case_14_user_identity", "test_steps": "examples/teststeps/user_identity.json", "task": "用户身份测试", "skills": ["procfs_snapshot"], "expected_success": true, "description": "验证身份与 procfs 组合"},
+    {"id": "case_15_workspace_cleanup", "test_steps": "examples/teststeps/workspace_cleanup.json", "task": "工作区清理测试", "skills": ["workspace_cleanup"], "expected_success": true, "description": "验证清理路径与残留处理"},
+
+    {"id": "case_16_permissions_basic", "test_steps": "examples/teststeps/permissions_sanity.json", "task": "权限基础测试", "skills": ["permissions-audit"], "expected_success": true, "description": "验证文件 mode 和不可执行数据文件"},
+    {"id": "case_17_permissions_shell", "test_steps": "examples/teststeps/permissions_sanity.json", "task": "权限 + shell 工具", "skills": ["permissions-audit", "shell_tools"], "expected_success": true, "description": "验证权限与 shell 文本工具组合"},
+    {"id": "case_18_performance_basic", "test_steps": "examples/teststeps/performance_smoke.json", "task": "性能冒烟测试", "skills": ["performance-probe"], "expected_success": true, "description": "验证轻量 CPU / 文件写入性能检查"},
+    {"id": "case_19_performance_python", "test_steps": "examples/teststeps/performance_smoke.json", "task": "性能 + Python", "skills": ["performance-probe", "python_runtime"], "expected_success": true, "description": "验证 Python 运行时配合性能冒烟"},
+    {"id": "case_20_stability_basic", "test_steps": "examples/teststeps/stability_loop.json", "task": "稳定性基础测试", "skills": ["stability-guard"], "expected_success": true, "description": "验证短循环与子进程生命周期"},
+
+    {"id": "case_21_stability_proc", "test_steps": "examples/teststeps/stability_loop.json", "task": "稳定性 + procfs", "skills": ["stability-guard", "procfs_snapshot"], "expected_success": true, "description": "验证稳定性检查结合 procfs 上下文"},
+    {"id": "case_22_text_basic", "test_steps": "examples/teststeps/text_tools.json", "task": "文本工具基础测试", "skills": ["shell_tools"], "expected_success": true, "description": "验证 grep/sed/awk 管道"},
+    {"id": "case_23_text_basicenv", "test_steps": "examples/teststeps/text_tools.json", "task": "文本工具 + 基础环境", "skills": ["basic_env", "shell_tools"], "expected_success": true, "description": "验证文本工具与基础环境组合"},
+    {"id": "case_24_text_python", "test_steps": "examples/teststeps/python_json.json", "task": "文本工具 + Python", "skills": ["shell_tools", "python_runtime"], "expected_success": true, "description": "验证 shell 与 Python 协同"},
+    {"id": "case_25_retry_manual", "test_steps": "examples/teststeps/retry_cwd.json", "task": "重试与目录隔离测试", "skills": ["basic_env"], "expected_success": true, "description": "验证 retry 和 cwd 隔离"},
+
+    {"id": "case_26_python_basic", "test_steps": "examples/teststeps/python_json.json", "task": "Python 基础测试", "skills": ["python_runtime"], "expected_success": true, "description": "验证 Python 与 JSON"},
+    {"id": "case_27_python_basicenv", "test_steps": "examples/teststeps/python_json.json", "task": "Python + 基础环境", "skills": ["basic_env", "python_runtime"], "expected_success": true, "description": "组合基础环境与 Python"},
+    {"id": "case_28_python_fs", "test_steps": "examples/teststeps/python_json.json", "task": "Python + 文件系统", "skills": ["filesystem_prep", "python_runtime"], "expected_success": true, "description": "Python 辅助文件系统测试"},
+    {"id": "case_29_memory_cpu_basic", "test_steps": "examples/teststeps/memory_cpu.json", "task": "内存 CPU 基础检查", "skills": ["process_snapshot"], "expected_success": true, "description": "验证 MemTotal 和 CPU 数量"},
+    {"id": "case_30_memory_cpu_proc", "test_steps": "examples/teststeps/memory_cpu.json", "task": "内存 CPU + procfs", "skills": ["procfs_snapshot"], "expected_success": true, "description": "结合 procfs 上下文"},
+
+    {"id": "case_31_network_basic", "test_steps": "examples/teststeps/network_inventory.json", "task": "网络信息基础测试", "skills": ["network_snapshot"], "expected_success": true, "description": "验证 /proc/net/dev"},
+    {"id": "case_32_network_basicenv", "test_steps": "examples/teststeps/network_inventory.json", "task": "网络信息 + 基础环境", "skills": ["basic_env", "network_snapshot"], "expected_success": true, "description": "网络场景前基础信息采集"},
+    {"id": "case_33_network_proc", "test_steps": "examples/teststeps/network_inventory.json", "task": "网络信息 + procfs", "skills": ["procfs_snapshot", "network_snapshot"], "expected_success": true, "description": "网络与 procfs 结合"},
+    {"id": "case_34_network_expected_failure", "test_steps": "examples/teststeps/intentional_failure.json", "task": "网络失败路径测试", "skills": ["network_snapshot"], "expected_success": false, "description": "验证网络标签失败路径"},
+    {"id": "case_35_archive_basic", "test_steps": "examples/teststeps/archive_roundtrip.json", "task": "归档基础测试", "skills": ["archive_tools"], "expected_success": true, "description": "验证 tar 归档"},
+
+    {"id": "case_36_archive_basicenv", "test_steps": "examples/teststeps/archive_roundtrip.json", "task": "归档 + 基础环境", "skills": ["basic_env", "archive_tools"], "expected_success": true, "description": "归档前记录基础环境"},
+    {"id": "case_37_archive_shell", "test_steps": "examples/teststeps/archive_roundtrip.json", "task": "归档 + shell 工具", "skills": ["shell_tools", "archive_tools"], "expected_success": true, "description": "归档配合 shell 工具验证"},
+    {"id": "case_38_gpio_inventory", "test_steps": "examples/teststeps/gpio_inventory.json", "task": "GPIO 能力盘点", "skills": ["gpio-probe"], "expected_success": true, "description": "验证 GPIO sysfs 与 gpiochip 能力探测"},
+    {"id": "case_39_gpio_permissions", "test_steps": "examples/teststeps/gpio_inventory.json", "task": "GPIO + 权限审计", "skills": ["gpio-probe", "permissions-audit"], "expected_success": true, "description": "验证 GPIO 探测时的权限上下文"},
+    {"id": "case_40_i2c_inventory", "test_steps": "examples/teststeps/i2c_inventory.json", "task": "I2C 能力盘点", "skills": ["i2c-probe"], "expected_success": true, "description": "验证 I2C 设备节点与工具可用性"},
+
+    {"id": "case_41_uart_inventory", "test_steps": "examples/teststeps/uart_inventory.json", "task": "UART 能力盘点", "skills": ["uart-probe"], "expected_success": true, "description": "验证 UART 节点与 tty class 暴露情况"},
+    {"id": "case_42_user_basic", "test_steps": "examples/teststeps/user_identity.json", "task": "用户身份基础测试", "skills": ["basic_env"], "expected_success": true, "description": "验证用户身份"},
+    {"id": "case_43_user_shell", "test_steps": "examples/teststeps/user_identity.json", "task": "用户身份 + shell 工具", "skills": ["shell_tools"], "expected_success": true, "description": "身份检查前验证 shell 工具"},
+    {"id": "case_44_env_basic", "test_steps": "examples/teststeps/env_injection.json", "task": "环境变量基础测试", "skills": ["basic_env"], "expected_success": true, "description": "验证环境变量注入"},
+    {"id": "case_45_env_shell", "test_steps": "examples/teststeps/env_injection.json", "task": "环境变量 + shell 工具", "skills": ["shell_tools"], "expected_success": true, "description": "验证 shell 下 env 读写"},
+
+    {"id": "case_46_procfs_process", "test_steps": "examples/teststeps/process_inventory.json", "task": "procfs + 进程组合测试", "skills": ["procfs_snapshot", "process_snapshot"], "expected_success": true, "description": "同时验证进程和 procfs 快照"},
+    {"id": "case_47_process_permissions", "test_steps": "examples/teststeps/process_inventory.json", "task": "进程 + 权限测试", "skills": ["process_snapshot", "permissions-audit"], "expected_success": true, "description": "验证进程快照与权限上下文"},
+    {"id": "case_48_performance_stability_combo", "test_steps": "examples/teststeps/performance_smoke.json", "task": "性能 + 稳定性组合", "skills": ["performance-probe", "stability-guard"], "expected_success": true, "description": "验证性能冒烟配合稳定性上下文"},
+    {"id": "case_49_env_permissions", "test_steps": "examples/teststeps/env_injection.json", "task": "环境变量 + 权限审计", "skills": ["permissions-audit"], "expected_success": true, "description": "验证环境变量场景下的权限上下文"},
+    {"id": "case_50_failure_diag", "test_steps": "examples/teststeps/intentional_failure.json", "task": "失败诊断链路测试", "skills": ["failure_diagnostics"], "expected_success": false, "description": "验证失败诊断技能与报告链路"}
+  ]
+}

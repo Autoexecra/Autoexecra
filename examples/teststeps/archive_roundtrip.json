@@ -1,0 +1,29 @@
+{
+  "name": "archive_roundtrip",
+  "description": "Check tar create/extract roundtrip for result bundle generation.",
+  "difficulty": "medium",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "arc_01",
+      "name": "Create tar archive",
+      "command": "mkdir -p runtime/archive-case/src && echo archive-ok > runtime/archive-case/src/file.txt && tar -czf runtime/archive-case/test.tgz -C runtime/archive-case/src . && echo MADE",
+      "timeout": 20,
+      "expect": {
+        "contains": "MADE",
+        "file_exists": "runtime/archive-case/test.tgz",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "arc_02",
+      "name": "Extract and verify archive",
+      "command": "rm -rf runtime/archive-case/out && mkdir -p runtime/archive-case/out && tar -xzf runtime/archive-case/test.tgz -C runtime/archive-case/out && cat runtime/archive-case/out/file.txt",
+      "timeout": 20,
+      "expect": {
+        "contains": "archive-ok",
+        "exit_code": 0
+      }
+    }
+  ]
+}

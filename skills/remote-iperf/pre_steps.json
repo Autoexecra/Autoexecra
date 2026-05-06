@@ -1,0 +1,22 @@
+[
+  {
+    "id": "iperf_pre_01",
+    "name": "Check local iperf availability",
+    "command": "command -v iperf3 || command -v iperf",
+    "timeout": 10,
+    "expect": {
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "iperf_pre_02",
+    "name": "Check helper iperf availability",
+    "executor": "ssh",
+    "target_profile": "helper_ssh",
+    "command": "command -v iperf3 || command -v iperf",
+    "timeout": 20,
+    "expect": {
+      "exit_code": 0
+    }
+  }
+]

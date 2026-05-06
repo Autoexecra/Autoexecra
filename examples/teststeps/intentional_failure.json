@@ -1,0 +1,20 @@
+{
+  "name": "intentional_failure",
+  "description": "Deliberately fail one case to verify failure analysis, diagnostic skill injection and suite expectation matching.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "fail_01",
+      "name": "Intentional failure",
+      "command": "echo FAIL_ON_PURPOSE >&2; exit 2",
+      "timeout": 20,
+      "tags": ["network"],
+      "on_failure_skills": ["failure_diagnostics"],
+      "expect": {
+        "exit_code": 0,
+        "stderr_contains": "NOT_PRESENT"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "procfs_core",
+  "description": "Validate core procfs files useful for embedded board diagnostics.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "proc_01",
+      "name": "Check /proc/uptime",
+      "command": "cat /proc/uptime",
+      "timeout": 20,
+      "expect": {
+        "regex": "^[0-9.]+ [0-9.]+$",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "proc_02",
+      "name": "Check /proc/cmdline",
+      "command": "cat /proc/cmdline",
+      "timeout": 20,
+      "expect": {
+        "regex": ".+",
+        "exit_code": 0
+      }
+    }
+  ]
+}

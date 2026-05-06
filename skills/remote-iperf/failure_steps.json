@@ -1,0 +1,22 @@
+[
+  {
+    "id": "iperf_diag_01",
+    "name": "Helper network devices",
+    "executor": "ssh",
+    "target_profile": "helper_ssh",
+    "command": "cat /proc/net/dev",
+    "timeout": 20,
+    "expect": {
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "iperf_diag_02",
+    "name": "Local routing snapshot",
+    "command": "ip addr || ifconfig || true",
+    "timeout": 20,
+    "expect": {
+      "exit_code": 0
+    }
+  }
+]

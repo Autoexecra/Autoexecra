@@ -1,0 +1,22 @@
+{
+  "run_id": "20260505-200621-bea023",
+  "task": "性能 + 稳定性组合",
+  "plan_name": "performance_smoke",
+  "passed": true,
+  "failed_steps": [],
+  "planner_model": "gpt-5-mini",
+  "tester_model": "gpt-5-mini",
+  "validator_model": "gpt-5-mini",
+  "reporter_model": "gpt-5-mini",
+  "skill_model": "gpt-5-mini",
+  "planner_fallback": true,
+  "reporter_fallback": true,
+  "skill_fallback": true,
+  "route_reason": "complexity_score=8, history_failures=True, prefer higher capability models",
+  "skills": [
+    "performance-probe",
+    "stability-guard"
+  ],
+  "report_file": "/home/yanggan/luminChat/embedded-agent/reports/20260505-200621-bea023.md",
+  "generated_skill_file": "/home/yanggan/luminChat/embedded-agent/skills/generated-20260505-200621-bea023.skill.json"
+}

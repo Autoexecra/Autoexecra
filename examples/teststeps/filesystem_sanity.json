@@ -1,0 +1,30 @@
+{
+  "name": "filesystem_sanity",
+  "description": "Verify temporary file creation, content checks and file existence assertions.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "auto_skills": ["filesystem_prep"],
+  "steps": [
+    {
+      "id": "fs_01",
+      "name": "Create status file",
+      "command": "mkdir -p runtime/test-artifacts && echo READY > runtime/test-artifacts/status.txt && echo VALUE=42",
+      "timeout": 20,
+      "expect": {
+        "regex": "VALUE=\\d+",
+        "file_exists": "runtime/test-artifacts/status.txt",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "fs_02",
+      "name": "Read back status file",
+      "command": "cat runtime/test-artifacts/status.txt",
+      "timeout": 20,
+      "expect": {
+        "contains": "READY",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "process_snapshot",
+  "description": "Capture lightweight process and load information useful on embedded Linux boards.",
+  "pre_steps": [
+    {
+      "id": "proc_snap_01",
+      "name": "Process snapshot",
+      "command": "ps -eo pid,comm | head -n 5",
+      "timeout": 20,
+      "expect": {
+        "contains": "PID",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "proc_snap_02",
+      "name": "Load average",
+      "command": "cat /proc/loadavg",
+      "timeout": 20,
+      "expect": {
+        "regex": "^[0-9.]+ [0-9.]+ [0-9.]+ .+",
+        "exit_code": 0
+      }
+    }
+  ]
+}

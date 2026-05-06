@@ -1,0 +1,17 @@
+{
+  "name": "retry-gpio_smoke_test",
+  "description": "Auto-generated retry skill from latest run.",
+  "source_run_id": "20260505-173552-c7dff9",
+  "pre_steps": [
+    {
+      "id": "collect_env",
+      "name": "Collect system diagnostics",
+      "command": "uname -a && cat /etc/os-release || true",
+      "timeout": 30,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ],
+  "focus_failed_steps": []
+}

@@ -1,0 +1,28 @@
+{
+  "name": "text_tools",
+  "description": "Check common shell text-processing primitives used by generated diagnostics.",
+  "difficulty": "medium",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "text_01",
+      "name": "Grep pipeline",
+      "command": "printf 'alpha\nbeta\ngamma\n' | grep beta",
+      "timeout": 20,
+      "expect": {
+        "contains": "beta",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "text_02",
+      "name": "Sed and awk pipeline",
+      "command": "printf 'a,b,c\n' | sed 's/,/ /g' | awk '{print $2}'",
+      "timeout": 20,
+      "expect": {
+        "contains": "b",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Embedded Agent · 会话窗口</title>
+  <link rel="stylesheet" href="/base.css">
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <div class="badge">Embedded Agent Chat</div>
+        <h1>Agent 会话窗口</h1>
+        <p>这里是嵌入式测试助手的会话页。可以直接询问测试策略、skill 组合、故障诊断方向，也能从建议 case 直接发起执行。</p>
+      </div>
+      <div class="hero-actions">
+        <label class="theme-control" for="themeSelect">
+          <span>主题风格</span>
+          <select id="themeSelect"></select>
+        </label>
+        <div class="nav-links">
+          <a class="btn btn-ghost" href="/">控制台</a>
+          <a class="btn btn-ghost" href="/models">模型配置</a>
+          <a class="btn btn-ghost" href="/settings">系统配置</a>
+          <button class="btn btn-secondary" type="button" onclick="refreshChatOverview()">刷新上下文</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="chat-layout">
+      <aside class="panel panel-strong sidebar-panel stack">
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2>会话列表</h2>
+            <p>会话历史仅保存在当前浏览器本地。</p>
+          </div>
+          <button class="btn-icon" type="button" onclick="createSession()" aria-label="新建会话">+</button>
+        </div>
+        <div id="sessionList" class="session-list"></div>
+
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2>快速问题</h2>
+            <p>点一下即可把问题送到输入框。</p>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="btn btn-secondary" type="button" onclick="prefillPrompt('帮我为当前板卡推荐一组基础冒烟测试。')">推荐冒烟测试</button>
+          <button class="btn btn-secondary" type="button" onclick="prefillPrompt('结合当前 skills，给我一个权限和文件系统联合测试建议。')">权限+文件系统</button>
+          <button class="btn btn-secondary" type="button" onclick="prefillPrompt('如果网络测试失败，应该先看哪些诊断信息？')">网络故障诊断</button>
+          <button class="btn btn-secondary" type="button" onclick="prefillPrompt('给我一个 helper_ssh 的远端 iperf 预检查思路。')">helper_ssh 预检查</button>
+        </div>
+
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2>上下文</h2>
+            <p>来自总览接口的默认 suite 和最近运行摘要。</p>
+          </div>
+        </div>
+        <div id="chatOverviewStatus" class="status-line">正在加载上下文...</div>
+        <div id="chatOverviewBox" class="list-grid"></div>
+      </aside>
+
+      <main class="panel panel-strong chat-panel">
+        <div class="section-head" style="padding:0;">
+          <div>
+            <h2 id="chatTitle">主会话</h2>
+            <p>实际调用后端 `agent-chat` 接口，按问题类型自动选择 planner / validator / reporter / skill 路由。</p>
+          </div>
+          <div id="chatRouteStatus" class="badge">等待发送</div>
+        </div>
+
+        <div id="chatMessages" class="chat-stage"></div>
+
+        <div class="composer-box">
+          <textarea id="chatInput" placeholder="请输入问题，例如：帮我设计一个 GPIO + UART 能力盘点方案。Ctrl+Enter 发送。"></textarea>
+          <div class="composer-actions">
+            <div class="helper">支持连续会话、建议 case 快速执行和本地 session 切换。</div>
+            <div class="inline-actions">
+              <button class="btn btn-secondary" type="button" onclick="clearComposer()">清空输入</button>
+              <button class="btn btn-primary" type="button" onclick="sendMessage()">发送消息</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script src="/shared.js"></script>
+  <script src="/chat.js"></script>
+</body>
+</html>

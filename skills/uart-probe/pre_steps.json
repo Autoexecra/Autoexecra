@@ -1,0 +1,12 @@
+[
+  {
+    "id": "uart_pre_01",
+    "name": "UART node count",
+    "command": "python3 -c \"import glob; ports=glob.glob('/dev/ttyS*')+glob.glob('/dev/ttyUSB*')+glob.glob('/dev/ttyAMA*'); print(f'uart_ports={len(ports)}')\"",
+    "timeout": 10,
+    "expect": {
+      "regex": "uart_ports=\\d+",
+      "exit_code": 0
+    }
+  }
+]

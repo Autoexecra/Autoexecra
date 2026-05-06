@@ -1,0 +1,34 @@
+{
+  "name": "ssh-helper-generated",
+  "description": "Generated helper-server SSH verification plan.",
+  "target": "embedded-linux-with-helper",
+  "target_profile": "helper_ssh",
+  "auto_skills": ["ssh-helper"],
+  "steps": [
+    {
+      "id": "helper_01",
+      "name": "Check helper kernel",
+      "executor": "ssh",
+      "target_profile": "helper_ssh",
+      "command": "uname -a",
+      "timeout": 20,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "helper_02",
+      "name": "Check helper workspace",
+      "executor": "ssh",
+      "target_profile": "helper_ssh",
+      "cwd": "board-helper-smoke",
+      "command": "pwd && touch helper.ready && ls -1",
+      "timeout": 20,
+      "expect": {
+        "contains": "board-helper-smoke",
+        "file_exists": "helper.ready",
+        "exit_code": 0
+      }
+    }
+  ]
+}

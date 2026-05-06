@@ -1,0 +1,28 @@
+{
+  "name": "user_identity",
+  "description": "Check current user identity and shell-visible account information.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "user_01",
+      "name": "Run id",
+      "command": "id",
+      "timeout": 20,
+      "expect": {
+        "contains": "uid=",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "user_02",
+      "name": "Run whoami",
+      "command": "whoami",
+      "timeout": 20,
+      "expect": {
+        "regex": "^[A-Za-z0-9_.-]+$",
+        "exit_code": 0
+      }
+    }
+  ]
+}

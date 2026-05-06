@@ -1,0 +1,24 @@
+{
+  "name": "stability-guard",
+  "description": "Collect uptime and load context for long-running or loop-based stability checks.",
+  "pre_steps": [
+    {
+      "id": "stable_01",
+      "name": "Read uptime",
+      "command": "cat /proc/uptime",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "stable_02",
+      "name": "Read load average",
+      "command": "cat /proc/loadavg",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ]
+}

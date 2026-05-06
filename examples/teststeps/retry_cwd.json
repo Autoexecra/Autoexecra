@@ -1,0 +1,21 @@
+{
+  "name": "retry_cwd",
+  "description": "Exercise step retry and per-step cwd support.",
+  "difficulty": "medium",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "retry_01",
+      "name": "Retry once in cwd",
+      "command": "if [ -f marker.txt ]; then echo recovered; else touch marker.txt; echo first-run; exit 1; fi",
+      "cwd": "runtime/retry-case",
+      "retry": 1,
+      "timeout": 20,
+      "expect": {
+        "contains": "recovered",
+        "file_exists": "marker.txt",
+        "exit_code": 0
+      }
+    }
+  ]
+}

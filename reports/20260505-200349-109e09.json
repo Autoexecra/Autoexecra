@@ -1,0 +1,22 @@
+{
+  "run_id": "20260505-200349-109e09",
+  "task": "归档回环测试",
+  "plan_name": "archive_roundtrip",
+  "passed": true,
+  "failed_steps": [],
+  "planner_model": "gpt-5-mini",
+  "tester_model": "gpt-5-mini",
+  "validator_model": "gpt-5-mini",
+  "reporter_model": "gpt-5-mini",
+  "skill_model": "gpt-5-mini",
+  "planner_fallback": true,
+  "reporter_fallback": true,
+  "skill_fallback": true,
+  "route_reason": "complexity_score=4, history_failures=True, prefer free/lightweight models",
+  "skills": [
+    "filesystem_prep",
+    "archive_tools"
+  ],
+  "report_file": "/home/yanggan/luminChat/embedded-agent/reports/20260505-200349-109e09.md",
+  "generated_skill_file": "/home/yanggan/luminChat/embedded-agent/skills/generated-20260505-200349-109e09.skill.json"
+}

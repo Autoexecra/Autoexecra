@@ -1,0 +1,18 @@
+{
+  "name": "generated-archive_roundtrip",
+  "description": "Auto-generated follow-up skill for embedded diagnostics and environment capture.",
+  "source_run_id": "20260505-190547-45b031",
+  "llm_hint": "建议生成一个包含环境采集和失败重试前置检查的 skill。",
+  "focus_failed_steps": [],
+  "pre_steps": [
+    {
+      "id": "collect_env",
+      "name": "Collect board basics",
+      "command": "uname -a && cat /etc/os-release || true && df -h .",
+      "timeout": 30,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ]
+}

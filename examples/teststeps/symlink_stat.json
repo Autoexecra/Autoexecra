@@ -1,0 +1,28 @@
+{
+  "name": "symlink_stat",
+  "description": "Check symlink creation and verification for deployment-style scripts.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "link_01",
+      "name": "Create symlink",
+      "command": "mkdir -p runtime/link-case && echo linkme > runtime/link-case/target.txt && ln -sf target.txt runtime/link-case/current && readlink runtime/link-case/current",
+      "timeout": 20,
+      "expect": {
+        "contains": "target.txt",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "link_02",
+      "name": "Verify symlink type",
+      "command": "test -L runtime/link-case/current && echo SYMLINK",
+      "timeout": 20,
+      "expect": {
+        "contains": "SYMLINK",
+        "exit_code": 0
+      }
+    }
+  ]
+}

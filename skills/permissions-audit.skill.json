@@ -1,0 +1,35 @@
+{
+  "name": "permissions-audit",
+  "description": "Collect permission and identity context before ownership, mode, and execution-related checks.",
+  "pre_steps": [
+    {
+      "id": "perm_01",
+      "name": "Print identity",
+      "command": "id",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "perm_02",
+      "name": "Print umask",
+      "command": "umask",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ],
+  "failure_steps": [
+    {
+      "id": "perm_diag_01",
+      "name": "Workspace permissions",
+      "command": "pwd && ls -ld .",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ]
+}

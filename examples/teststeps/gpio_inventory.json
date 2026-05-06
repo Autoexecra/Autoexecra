@@ -1,0 +1,29 @@
+{
+  "name": "gpio_inventory",
+  "description": "Inventory GPIO-related sysfs capability on a generic embedded Linux host.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "auto_skills": ["gpio-probe"],
+  "steps": [
+    {
+      "id": "gpio_01",
+      "name": "GPIO sysfs state",
+      "command": "if [ -d /sys/class/gpio ]; then echo GPIO_SYSFS_PRESENT; else echo GPIO_SYSFS_ABSENT; fi",
+      "timeout": 20,
+      "expect": {
+        "regex": "GPIO_SYSFS_(PRESENT|ABSENT)",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "gpio_02",
+      "name": "GPIO chip count",
+      "command": "python3 -c \"from pathlib import Path; root=Path('/sys/class/gpio'); chips=[p.name for p in root.glob('gpiochip*')] if root.exists() else []; print(f'gpiochips={len(chips)}')\"",
+      "timeout": 20,
+      "expect": {
+        "regex": "gpiochips=\\d+",
+        "exit_code": 0
+      }
+    }
+  ]
+}

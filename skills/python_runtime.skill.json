@@ -1,0 +1,26 @@
+{
+  "name": "python_runtime",
+  "description": "Check Python runtime and basic JSON support for board-side helper scripts.",
+  "pre_steps": [
+    {
+      "id": "py_rt_01",
+      "name": "Python version",
+      "command": "python3 -c \"import sys; print(sys.version.split()[0])\"",
+      "timeout": 20,
+      "expect": {
+        "regex": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "py_rt_02",
+      "name": "Python JSON",
+      "command": "python3 -c \"import json; print(json.dumps({'runtime':'ok'}))\"",
+      "timeout": 20,
+      "expect": {
+        "contains": "runtime",
+        "exit_code": 0
+      }
+    }
+  ]
+}

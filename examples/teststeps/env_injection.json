@@ -1,0 +1,33 @@
+{
+  "name": "env_injection",
+  "description": "Check environment injection and cwd-scoped file creation.",
+  "difficulty": "medium",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "envinj_01",
+      "name": "Read injected env",
+      "command": "printf '%s\n' \"$BOARD_MODE\"",
+      "env": {
+        "BOARD_MODE": "diag"
+      },
+      "timeout": 20,
+      "expect": {
+        "contains": "diag",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "envinj_02",
+      "name": "Create env marker in cwd",
+      "command": "echo ENV_OK > marker.txt && cat marker.txt",
+      "cwd": "runtime/env-case",
+      "timeout": 20,
+      "expect": {
+        "contains": "ENV_OK",
+        "file_exists": "marker.txt",
+        "exit_code": 0
+      }
+    }
+  ]
+}

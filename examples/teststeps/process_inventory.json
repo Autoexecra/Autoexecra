@@ -1,0 +1,28 @@
+{
+  "name": "process_inventory",
+  "description": "Capture process and scheduler-visible inventory relevant to runtime diagnosis.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "ps_01",
+      "name": "List processes",
+      "command": "ps -eo pid,comm | head -n 4",
+      "timeout": 20,
+      "expect": {
+        "contains": "PID",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "ps_02",
+      "name": "Read loadavg",
+      "command": "cat /proc/loadavg",
+      "timeout": 20,
+      "expect": {
+        "regex": "^[0-9.]+ [0-9.]+ [0-9.]+ .+",
+        "exit_code": 0
+      }
+    }
+  ]
+}

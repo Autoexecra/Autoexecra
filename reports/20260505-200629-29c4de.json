@@ -1,0 +1,23 @@
+{
+  "run_id": "20260505-200629-29c4de",
+  "task": "失败诊断链路测试",
+  "plan_name": "intentional_failure",
+  "passed": false,
+  "failed_steps": [
+    "fail_01"
+  ],
+  "planner_model": "gpt-5-mini",
+  "tester_model": "gpt-5-mini",
+  "validator_model": "gpt-5-mini",
+  "reporter_model": "gpt-5-mini",
+  "skill_model": "gpt-5-mini",
+  "planner_fallback": true,
+  "reporter_fallback": true,
+  "skill_fallback": true,
+  "route_reason": "complexity_score=1, history_failures=True, prefer free/lightweight models",
+  "skills": [
+    "failure_diagnostics"
+  ],
+  "report_file": "/home/yanggan/luminChat/embedded-agent/reports/20260505-200629-29c4de.md",
+  "generated_skill_file": "/home/yanggan/luminChat/embedded-agent/skills/generated-20260505-200629-29c4de.skill.json"
+}

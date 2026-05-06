@@ -1,0 +1,15 @@
+{
+  "name": "filesystem_prep",
+  "description": "Prepare a writable runtime directory for filesystem-oriented functional tests.",
+  "pre_steps": [
+    {
+      "id": "fs_01",
+      "name": "Create runtime tmp",
+      "command": "mkdir -p runtime/test-artifacts",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ]
+}

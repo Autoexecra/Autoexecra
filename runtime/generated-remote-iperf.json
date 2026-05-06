@@ -1,0 +1,43 @@
+{
+  "name": "remote-iperf-generated",
+  "description": "Generated helper-server iperf validation plan.",
+  "target": "embedded-linux-with-helper",
+  "target_profile": "helper_ssh",
+  "auto_skills": [
+    "remote-iperf",
+    "ssh-helper"
+  ],
+  "steps": [
+    {
+      "id": "helper_01",
+      "name": "Check helper kernel",
+      "executor": "ssh",
+      "target_profile": "helper_ssh",
+      "command": "uname -a",
+      "timeout": 20,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "helper_02",
+      "name": "Check helper iperf binary",
+      "executor": "ssh",
+      "target_profile": "helper_ssh",
+      "command": "command -v iperf3 || command -v iperf",
+      "timeout": 20,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "board_01",
+      "name": "Check local iperf binary",
+      "command": "command -v iperf3 || command -v iperf",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ]
+}

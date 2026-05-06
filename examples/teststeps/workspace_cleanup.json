@@ -1,0 +1,29 @@
+{
+  "name": "workspace_cleanup",
+  "description": "Check runtime scratch creation and cleanup logic.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "clean_01",
+      "name": "Create cleanup target",
+      "command": "mkdir -p runtime/cleanup-case && echo stale > runtime/cleanup-case/stale.txt && echo MADE",
+      "timeout": 20,
+      "expect": {
+        "contains": "MADE",
+        "file_exists": "runtime/cleanup-case/stale.txt",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "clean_02",
+      "name": "Remove cleanup target",
+      "command": "rm -f runtime/cleanup-case/stale.txt && test ! -e runtime/cleanup-case/stale.txt && echo CLEAN",
+      "timeout": 20,
+      "expect": {
+        "contains": "CLEAN",
+        "exit_code": 0
+      }
+    }
+  ]
+}

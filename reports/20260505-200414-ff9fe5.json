@@ -1,0 +1,21 @@
+{
+  "run_id": "20260505-200414-ff9fe5",
+  "task": "工作区清理测试",
+  "plan_name": "workspace_cleanup",
+  "passed": true,
+  "failed_steps": [],
+  "planner_model": "gpt-5-mini",
+  "tester_model": "gpt-5-mini",
+  "validator_model": "gpt-5-mini",
+  "reporter_model": "gpt-5-mini",
+  "skill_model": "gpt-5-mini",
+  "planner_fallback": true,
+  "reporter_fallback": true,
+  "skill_fallback": true,
+  "route_reason": "complexity_score=4, history_failures=False, prefer free/lightweight models",
+  "skills": [
+    "workspace_cleanup"
+  ],
+  "report_file": "/home/yanggan/luminChat/embedded-agent/reports/20260505-200414-ff9fe5.md",
+  "generated_skill_file": "/home/yanggan/luminChat/embedded-agent/skills/generated-20260505-200414-ff9fe5.skill.json"
+}

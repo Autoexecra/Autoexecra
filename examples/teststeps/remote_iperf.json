@@ -1,0 +1,40 @@
+{
+  "name": "remote_iperf_helper_check",
+  "description": "使用 SSH helper server 做 iperf 前置检查的示例。",
+  "target": "embedded-linux-with-helper",
+  "target_profile": "helper_ssh",
+  "auto_skills": ["remote-iperf", "ssh-helper"],
+  "steps": [
+    {
+      "id": "helper_01",
+      "name": "Helper kernel check",
+      "executor": "ssh",
+      "target_profile": "helper_ssh",
+      "command": "uname -a",
+      "timeout": 20,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "helper_02",
+      "name": "Helper iperf check",
+      "executor": "ssh",
+      "target_profile": "helper_ssh",
+      "command": "command -v iperf3 || command -v iperf",
+      "timeout": 20,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "board_01",
+      "name": "Board iperf check",
+      "command": "command -v iperf3 || command -v iperf",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ]
+}

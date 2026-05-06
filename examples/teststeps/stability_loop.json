@@ -1,0 +1,29 @@
+{
+  "name": "stability_loop",
+  "description": "Check short loop stability and child-process lifecycle without long-running stress tools.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "auto_skills": ["stability-guard"],
+  "steps": [
+    {
+      "id": "stable_01",
+      "name": "Loop counter",
+      "command": "count=0; for i in $(seq 1 20); do count=$((count+1)); done; echo loop_count=$count",
+      "timeout": 20,
+      "expect": {
+        "contains": "loop_count=20",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "stable_02",
+      "name": "Short child process",
+      "command": "python3 -c \"import subprocess; p=subprocess.Popen(['sleep','0.1']); p.wait(timeout=1); print('child_exit=0')\"",
+      "timeout": 20,
+      "expect": {
+        "contains": "child_exit=0",
+        "exit_code": 0
+      }
+    }
+  ]
+}

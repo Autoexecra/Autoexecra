@@ -1,0 +1,12 @@
+[
+  {
+    "id": "i2c_pre_01",
+    "name": "I2C device node count",
+    "command": "python3 -c \"import glob; devs=glob.glob('/dev/i2c-*'); print(f'i2c_devices={len(devs)}')\"",
+    "timeout": 10,
+    "expect": {
+      "regex": "i2c_devices=\\d+",
+      "exit_code": 0
+    }
+  }
+]

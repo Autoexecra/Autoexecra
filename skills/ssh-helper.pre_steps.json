@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ssh_pre_01",
+    "name": "Check ssh client",
+    "command": "command -v ssh",
+    "timeout": 10,
+    "expect": {
+      "exit_code": 0
+    }
+  },
+  {
+    "id": "ssh_pre_02",
+    "name": "Show helper targets",
+    "command": "python3 main.py --config config.json.example list-targets || true",
+    "timeout": 20,
+    "expect": {
+      "exit_code": 0
+    }
+  }
+]

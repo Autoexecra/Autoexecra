@@ -1,0 +1,33 @@
+{
+  "name": "basic_env",
+  "description": "Collect essential board environment information before functional tests",
+  "pre_steps": [
+    {
+      "id": "basic_env_01",
+      "name": "Print date",
+      "command": "date",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "basic_env_02",
+      "name": "Capture pwd",
+      "command": "pwd",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "basic_env_03",
+      "name": "Read os-release",
+      "command": "cat /etc/os-release || true",
+      "timeout": 10,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ]
+}

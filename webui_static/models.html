@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Embedded Agent · 模型配置中心</title>
+  <link rel="stylesheet" href="/base.css">
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <div class="badge">Provider / Routing Config</div>
+        <h1>模型配置中心</h1>
+        <p>管理 provider、角色模型顺序、探测结果和凭证来源。这里可以完整保存 `providers` 和 `models` 配置。</p>
+      </div>
+      <div class="hero-actions">
+        <label class="theme-control" for="themeSelect">
+          <span>主题风格</span>
+          <select id="themeSelect"></select>
+        </label>
+        <a class="btn btn-ghost" href="/chat">Agent 会话</a>
+        <a class="btn btn-ghost" href="/">控制台</a>
+        <a class="btn btn-ghost" href="/settings">系统配置</a>
+        <button class="btn btn-secondary" type="button" onclick="probeModels()">探测模型</button>
+        <button class="btn btn-primary" type="button" onclick="saveModels()">保存模型配置</button>
+      </div>
+    </section>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>角色路由</h2>
+          <p>每个角色用逗号分隔 provider key，保存后会直接写回 `models.*`。</p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label for="rolePlanner">planner</label><input id="rolePlanner"></div>
+        <div class="field"><label for="roleTester">tester</label><input id="roleTester"></div>
+        <div class="field"><label for="roleValidator">validator</label><input id="roleValidator"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="roleReporter">reporter</label><input id="roleReporter"></div>
+        <div class="field"><label for="roleSkill">skill</label><input id="roleSkill"></div>
+      </div>
+      <div id="modelStatus" class="status-line">等待操作。</div>
+    </section>
+
+    <section class="panel panel-strong stack" style="padding:20px;">
+      <div class="section-head" style="padding:0;">
+        <div>
+          <h2>Provider 列表</h2>
+          <p>直接编辑 provider 关键字段。敏感值在显示层会脱敏，但 `api_key_env` / `api_key_command` / Copilot 自动发现仍可配置。</p>
+        </div>
+      </div>
+      <div id="providerCards" class="list-grid"></div>
+      <pre id="probeOutput">[]</pre>
+    </section>
+  </div>
+
+  <script src="/shared.js"></script>
+  <script src="/models.js"></script>
+</body>
+</html>

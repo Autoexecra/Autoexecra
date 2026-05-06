@@ -1,0 +1,17 @@
+{
+  "name": "archive_tools",
+  "description": "Verify tar-based packaging works for log bundles and result archives.",
+  "pre_steps": [
+    {
+      "id": "archive_01",
+      "name": "Archive smoke",
+      "command": "mkdir -p runtime/archive-skill && echo skill > runtime/archive-skill/file.txt && tar -czf runtime/archive-skill/file.tgz -C runtime/archive-skill file.txt && echo ARCHIVE_OK",
+      "timeout": 20,
+      "expect": {
+        "contains": "ARCHIVE_OK",
+        "file_exists": "runtime/archive-skill/file.tgz",
+        "exit_code": 0
+      }
+    }
+  ]
+}

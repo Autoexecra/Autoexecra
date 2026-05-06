@@ -1,0 +1,26 @@
+{
+  "name": "procfs_snapshot",
+  "description": "Collect core procfs files that are usually available on embedded Linux systems.",
+  "pre_steps": [
+    {
+      "id": "procfs_01",
+      "name": "Read proc uptime",
+      "command": "cat /proc/uptime",
+      "timeout": 20,
+      "expect": {
+        "regex": "^[0-9.]+ [0-9.]+$",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "procfs_02",
+      "name": "Read proc cmdline",
+      "command": "cat /proc/cmdline",
+      "timeout": 20,
+      "expect": {
+        "regex": ".+",
+        "exit_code": 0
+      }
+    }
+  ]
+}

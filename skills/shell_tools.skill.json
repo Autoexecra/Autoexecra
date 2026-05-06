@@ -1,0 +1,26 @@
+{
+  "name": "shell_tools",
+  "description": "Verify common shell text-processing tools used by generated diagnostics and smoke scripts.",
+  "pre_steps": [
+    {
+      "id": "shell_01",
+      "name": "Word count",
+      "command": "printf 'alpha beta gamma\n' | wc -w",
+      "timeout": 20,
+      "expect": {
+        "contains": "3",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "shell_02",
+      "name": "Sed transform",
+      "command": "printf 'a,b,c\n' | sed 's/,/ /g'",
+      "timeout": 20,
+      "expect": {
+        "contains": "a b c",
+        "exit_code": 0
+      }
+    }
+  ]
+}

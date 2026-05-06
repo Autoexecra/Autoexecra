@@ -1,0 +1,21 @@
+{
+  "run_id": "20260505-190433-ae8e2e",
+  "task": "文本工具基础测试",
+  "plan_name": "text_tools",
+  "passed": true,
+  "failed_steps": [],
+  "planner_model": "gpt-5-mini",
+  "tester_model": "gpt-5-mini",
+  "validator_model": "gpt-5-mini",
+  "reporter_model": "gpt-5-mini",
+  "skill_model": "gpt-5-mini",
+  "planner_fallback": true,
+  "reporter_fallback": true,
+  "skill_fallback": true,
+  "route_reason": "complexity_score=6, history_failures=False, prefer free/lightweight models",
+  "skills": [
+    "shell_tools"
+  ],
+  "report_file": "/home/yanggan/luminChat/embedded-agent/reports/20260505-190433-ae8e2e.md",
+  "generated_skill_file": "/home/yanggan/luminChat/embedded-agent/skills/generated-20260505-190433-ae8e2e.skill.json"
+}

@@ -1,0 +1,55 @@
+# Manual 50 Case Summary
+
+- total: 50
+- failures: 0
+
+- [01] case_01_smoke_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200323-adf42a.md
+- [02] case_02_smoke_proc: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200326-db1cd6.md
+- [03] case_03_smoke_process: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200330-e7c760.md
+- [04] case_04_smoke_python: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200334-9516eb.md
+- [05] case_05_smoke_shell: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200337-c66c95.md
+- [06] case_06_filesystem_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200341-6c847e.md
+- [07] case_07_filesystem_cleanup: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200345-b19a84.md
+- [08] case_08_archive_fs: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200349-109e09.md
+- [09] case_09_symlink_fs: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200352-54116a.md
+- [10] case_10_env_fs: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200356-a21288.md
+- [11] case_11_procfs_core: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200400-b9d3c6.md
+- [12] case_12_procfs_basicenv: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200403-0b9776.md
+- [13] case_13_process_inventory: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200407-b8080c.md
+- [14] case_14_user_identity: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200411-876db7.md
+- [15] case_15_workspace_cleanup: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200414-ff9fe5.md
+- [16] case_16_permissions_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200418-7ccc7a.md
+- [17] case_17_permissions_shell: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200422-88f372.md
+- [18] case_18_performance_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200426-d260cb.md
+- [19] case_19_performance_python: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200430-f441cd.md
+- [20] case_20_stability_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200434-ed92a3.md
+- [21] case_21_stability_proc: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200438-c3ff9a.md
+- [22] case_22_text_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200442-ea5815.md
+- [23] case_23_text_basicenv: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200445-2f51b9.md
+- [24] case_24_text_python: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200449-923d79.md
+- [25] case_25_retry_manual: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200453-9f8645.md
+- [26] case_26_python_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200457-2c2e84.md
+- [27] case_27_python_basicenv: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200501-e719c8.md
+- [28] case_28_python_fs: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200505-030171.md
+- [29] case_29_memory_cpu_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200509-e8470b.md
+- [30] case_30_memory_cpu_proc: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200512-e3cdbd.md
+- [31] case_31_network_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200516-935ca0.md
+- [32] case_32_network_basicenv: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200520-d19095.md
+- [33] case_33_network_proc: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200523-d86b45.md
+- [34] case_34_network_expected_failure: rc=0, matched=True, actual=False, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200528-42437b.md
+- [35] case_35_archive_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200532-38e467.md
+- [36] case_36_archive_basicenv: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200535-4c6aa4.md
+- [37] case_37_archive_shell: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200539-6f74d3.md
+- [38] case_38_gpio_inventory: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200543-a1fca1.md
+- [39] case_39_gpio_permissions: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200546-6900af.md
+- [40] case_40_i2c_inventory: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200551-cfb53d.md
+- [41] case_41_uart_inventory: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200555-4376cf.md
+- [42] case_42_user_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200558-283643.md
+- [43] case_43_user_shell: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200602-de2fed.md
+- [44] case_44_env_basic: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200605-a79f8f.md
+- [45] case_45_env_shell: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200609-8f9f27.md
+- [46] case_46_procfs_process: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200613-5dfb76.md
+- [47] case_47_process_permissions: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200617-56981c.md
+- [48] case_48_performance_stability_combo: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200621-bea023.md
+- [49] case_49_env_permissions: rc=0, matched=True, actual=True, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200624-6aa2e5.md
+- [50] case_50_failure_diag: rc=0, matched=True, actual=False, report=/home/yanggan/luminChat/embedded-agent/reports/20260505-200629-29c4de.md

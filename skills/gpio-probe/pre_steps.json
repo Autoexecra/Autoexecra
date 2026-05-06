@@ -1,0 +1,12 @@
+[
+  {
+    "id": "gpio_pre_01",
+    "name": "GPIO sysfs presence",
+    "command": "if [ -d /sys/class/gpio ]; then echo GPIO_SYSFS_PRESENT; else echo GPIO_SYSFS_ABSENT; fi",
+    "timeout": 10,
+    "expect": {
+      "regex": "GPIO_SYSFS_(PRESENT|ABSENT)",
+      "exit_code": 0
+    }
+  }
+]

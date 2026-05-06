@@ -1,0 +1,30 @@
+{
+  "name": "performance_smoke",
+  "description": "Run lightweight CPU and filesystem throughput smoke checks without external benchmarking packages.",
+  "difficulty": "medium",
+  "target": "embedded-linux-board",
+  "auto_skills": ["performance-probe"],
+  "steps": [
+    {
+      "id": "perf_01",
+      "name": "CPU hash loop",
+      "command": "python3 -c \"import hashlib,time; data=b'x'*262144; start=time.time(); [hashlib.sha256(data).hexdigest() for _ in range(128)]; print(f'elapsed_ms={int((time.time()-start)*1000)}')\"",
+      "timeout": 30,
+      "expect": {
+        "regex": "elapsed_ms=\\d+",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "perf_02",
+      "name": "Small file burst",
+      "command": "python3 -c \"from pathlib import Path; import time; root=Path('runtime/perf'); root.mkdir(parents=True, exist_ok=True); start=time.time(); [(root / f'f{i}.txt').write_text('x'*1024) for i in range(32)]; print(f'files=32 elapsed_ms={int((time.time()-start)*1000)}')\"",
+      "timeout": 30,
+      "expect": {
+        "contains": "files=32",
+        "regex": "elapsed_ms=\\d+",
+        "exit_code": 0
+      }
+    }
+  ]
+}

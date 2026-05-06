@@ -1,0 +1,39 @@
+{
+  "name": "gpio_smoke_test",
+  "description": "Basic board smoke checks that are safe on generic embedded Linux hosts.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "auto_skills": ["basic_env"],
+  "steps": [
+    {
+      "id": "env_01",
+      "name": "Check kernel",
+      "command": "uname -a",
+      "timeout": 20,
+      "expect": {
+        "contains": "Linux",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "env_02",
+      "name": "Check cpu info exists",
+      "command": "test -f /proc/cpuinfo && echo OK",
+      "timeout": 20,
+      "expect": {
+        "contains": "OK",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "env_03",
+      "name": "Check python",
+      "command": "python3 --version",
+      "timeout": 20,
+      "expect": {
+        "contains": "Python",
+        "exit_code": 0
+      }
+    }
+  ]
+}

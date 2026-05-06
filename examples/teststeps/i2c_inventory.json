@@ -1,0 +1,29 @@
+{
+  "name": "i2c_inventory",
+  "description": "Inventory I2C device nodes and optional helper tools on a generic embedded Linux host.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "auto_skills": ["i2c-probe"],
+  "steps": [
+    {
+      "id": "i2c_01",
+      "name": "I2C device nodes",
+      "command": "python3 -c \"import glob; devs=glob.glob('/dev/i2c-*'); print('I2C_DEV_PRESENT' if devs else 'I2C_DEV_ABSENT'); print(f'i2c_devices={len(devs)}')\"",
+      "timeout": 20,
+      "expect": {
+        "regex": "I2C_DEV_(PRESENT|ABSENT)",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "i2c_02",
+      "name": "I2C userspace tool availability",
+      "command": "if command -v i2cdetect >/dev/null 2>&1; then echo I2C_TOOLS_PRESENT; else echo I2C_TOOLS_ABSENT; fi",
+      "timeout": 20,
+      "expect": {
+        "regex": "I2C_TOOLS_(PRESENT|ABSENT)",
+        "exit_code": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "permissions_sanity",
+  "description": "Validate file permission modes, non-executable data files, and basic identity checks.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "auto_skills": ["permissions-audit"],
+  "steps": [
+    {
+      "id": "perm_01",
+      "name": "Create secure file",
+      "command": "mkdir -p runtime/perm && umask 077 && echo secret > runtime/perm/secure.txt && stat -c 'mode=%a' runtime/perm/secure.txt",
+      "timeout": 20,
+      "expect": {
+        "contains": "mode=600",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "perm_02",
+      "name": "Ensure file is not executable",
+      "command": "test ! -x runtime/perm/secure.txt && echo NO_EXEC",
+      "timeout": 20,
+      "expect": {
+        "contains": "NO_EXEC",
+        "exit_code": 0
+      }
+    }
+  ]
+}

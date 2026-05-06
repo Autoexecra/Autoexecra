@@ -1,0 +1,35 @@
+{
+  "name": "failure_diagnostics",
+  "description": "Collect embedded-friendly diagnostics after a failed step.",
+  "pre_steps": [
+    {
+      "id": "diag_01",
+      "name": "Kernel tail",
+      "command": "dmesg | tail -n 20 || true",
+      "timeout": 20,
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "diag_02",
+      "name": "Memory snapshot",
+      "command": "cat /proc/meminfo | head -n 5",
+      "timeout": 20,
+      "expect": {
+        "contains": "MemTotal",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "diag_03",
+      "name": "Filesystem usage",
+      "command": "df -h .",
+      "timeout": 20,
+      "expect": {
+        "contains": "Filesystem",
+        "exit_code": 0
+      }
+    }
+  ]
+}

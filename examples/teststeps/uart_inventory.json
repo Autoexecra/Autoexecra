@@ -1,0 +1,29 @@
+{
+  "name": "uart_inventory",
+  "description": "Inventory UART-related device nodes and tty class exposure on a generic embedded Linux host.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "auto_skills": ["uart-probe"],
+  "steps": [
+    {
+      "id": "uart_01",
+      "name": "UART node count",
+      "command": "python3 -c \"import glob; ports=glob.glob('/dev/ttyS*')+glob.glob('/dev/ttyUSB*')+glob.glob('/dev/ttyAMA*'); print(f'uart_ports={len(ports)}'); print('UART_PORTS_PRESENT' if ports else 'UART_PORTS_ABSENT')\"",
+      "timeout": 20,
+      "expect": {
+        "regex": "UART_PORTS_(PRESENT|ABSENT)",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "uart_02",
+      "name": "TTY class presence",
+      "command": "if [ -d /sys/class/tty ]; then echo TTY_CLASS_PRESENT; else echo TTY_CLASS_ABSENT; fi",
+      "timeout": 20,
+      "expect": {
+        "regex": "TTY_CLASS_(PRESENT|ABSENT)",
+        "exit_code": 0
+      }
+    }
+  ]
+}

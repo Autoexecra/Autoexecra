@@ -1,0 +1,25 @@
+{
+  "name": "network_snapshot",
+  "description": "Collect lightweight network status that is safe on embedded Linux boards.",
+  "pre_steps": [
+    {
+      "id": "net_01",
+      "name": "Read net devices",
+      "command": "cat /proc/net/dev",
+      "timeout": 20,
+      "expect": {
+        "contains": "lo",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "net_02",
+      "name": "Read hostname",
+      "command": "hostname",
+      "timeout": 20,
+      "expect": {
+        "exit_code": 0
+      }
+    }
+  ]
+}

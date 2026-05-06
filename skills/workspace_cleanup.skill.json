@@ -1,0 +1,16 @@
+{
+  "name": "workspace_cleanup",
+  "description": "Clean runtime scratch directories before isolated functional tests.",
+  "pre_steps": [
+    {
+      "id": "cleanup_01",
+      "name": "Clean runtime scratch",
+      "command": "mkdir -p runtime/test-artifacts runtime/cleanup-case runtime/archive-case runtime/env-case runtime/link-case runtime/retry-case && rm -f runtime/test-artifacts/* runtime/cleanup-case/* runtime/archive-case/* runtime/env-case/* runtime/link-case/* runtime/retry-case/* 2>/dev/null || true && echo CLEANUP_OK",
+      "timeout": 20,
+      "expect": {
+        "contains": "CLEANUP_OK",
+        "exit_code": 0
+      }
+    }
+  ]
+}

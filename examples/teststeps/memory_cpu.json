@@ -1,0 +1,28 @@
+{
+  "name": "memory_cpu",
+  "description": "Check CPU and memory inventory relevant to runtime planning.",
+  "difficulty": "easy",
+  "target": "embedded-linux-board",
+  "steps": [
+    {
+      "id": "mc_01",
+      "name": "Check memory total",
+      "command": "grep '^MemTotal:' /proc/meminfo",
+      "timeout": 20,
+      "expect": {
+        "contains": "MemTotal",
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "mc_02",
+      "name": "Count CPUs",
+      "command": "grep -c '^processor' /proc/cpuinfo",
+      "timeout": 20,
+      "expect": {
+        "regex": "^[1-9][0-9]*$",
+        "exit_code": 0
+      }
+    }
+  ]
+}
